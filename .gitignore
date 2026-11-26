@@ -23,3 +23,10 @@ test.csv
 *.safetensors
 .DS_Store
 __MACOSX/
+
+# Local Colab session state and resumable run internals
+.colab/
+*.download
+*.partial
+.*.jsonl.lock
+*.egg-info/

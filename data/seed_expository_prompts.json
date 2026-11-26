@@ -1,0 +1,652 @@
+[
+  {
+    "prompt_id": "p001",
+    "topic_en": "What is the golden ratio and how does it manifest in nature and art?",
+    "topic_zh": "什么是黄金比例，它在自然和艺术中是如何体现的？"
+  },
+  {
+    "prompt_id": "p002",
+    "topic_en": "What is the core concept of synthetic biology regarding the programming of living systems?",
+    "topic_zh": "合成生物学在编程生命系统方面的核心概念是什么？"
+  },
+  {
+    "prompt_id": "p003",
+    "topic_en": "What is a Nash equilibrium?",
+    "topic_zh": "什么是纳什均衡？"
+  },
+  {
+    "prompt_id": "p004",
+    "topic_en": "What do Gödel's incompleteness theorems reveal about formal mathematical systems?",
+    "topic_zh": "哥德尔不完备定理揭示了形式数学系统的哪些内容？"
+  },
+  {
+    "prompt_id": "p005",
+    "topic_en": "What is the relationship between haiku and Zen?",
+    "topic_zh": "俳句与禅宗之间有什么关系？"
+  },
+  {
+    "prompt_id": "p006",
+    "topic_en": "What is the role of testimony in human knowledge?",
+    "topic_zh": "证词在人类知识中扮演什么角色？"
+  },
+  {
+    "prompt_id": "p007",
+    "topic_en": "What are the potential consequences of a Carrington-level solar storm on modern infrastructure?",
+    "topic_zh": "卡林顿级别的太阳风暴对现代基础设施可能产生什么后果？"
+  },
+  {
+    "prompt_id": "p008",
+    "topic_en": "What are the definitions and characteristics of Type I, Type II, and Type III civilizations on the Kardashev scale?",
+    "topic_zh": "卡尔达肖夫指数中一级、二级和三级文明的定义与特征是什么？"
+  },
+  {
+    "prompt_id": "p009",
+    "topic_en": "What is the mechanism and impact of Arctic permafrost thaw on global climate?",
+    "topic_zh": "北极永久冻土融化的机制及其对全球气候的影响是什么？"
+  },
+  {
+    "prompt_id": "p010",
+    "topic_en": "What does the Pale Blue Dot image convey about Earth's place in space?",
+    "topic_zh": "“暗淡蓝点”图像传达了地球在宇宙中的什么位置？"
+  },
+  {
+    "prompt_id": "p011",
+    "topic_en": "What are the geometric and statistical consequences of increasing dimensionality in high-dimensional spaces?",
+    "topic_zh": "在高维空间中，维度增加会带来哪些几何和统计后果？"
+  },
+  {
+    "prompt_id": "p012",
+    "topic_en": "What are the physical effects of falling into a black hole?",
+    "topic_zh": "坠入黑洞会产生哪些物理效应？"
+  },
+  {
+    "prompt_id": "p013",
+    "topic_en": "How does convergent evolution explain the independent development of camera eyes in vertebrates and cephalopods?",
+    "topic_zh": "趋同进化如何解释脊椎动物和头足类动物中相机眼的独立演化？"
+  },
+  {
+    "prompt_id": "p014",
+    "topic_en": "What happens to spacetime at the Planck scale?",
+    "topic_zh": "在普朗克尺度下，时空会发生什么？"
+  },
+  {
+    "prompt_id": "p015",
+    "topic_en": "What are the common sensory and cognitive signs that indicate a person is lucid dreaming?",
+    "topic_zh": "表明一个人处于清醒梦状态的常见感官和认知迹象有哪些？"
+  },
+  {
+    "prompt_id": "p016",
+    "topic_en": "What is dark matter and how does it influence the structure of the universe?",
+    "topic_zh": "什么是暗物质，它如何影响宇宙的结构？"
+  },
+  {
+    "prompt_id": "p017",
+    "topic_en": "What is Rule 110?",
+    "topic_zh": "什么是规则 110？"
+  },
+  {
+    "prompt_id": "p018",
+    "topic_en": "What is the function of grid cells in the medial entorhinal cortex?",
+    "topic_zh": "内侧内嗅皮层中网格细胞的功能是什么？"
+  },
+  {
+    "prompt_id": "p019",
+    "topic_en": "What is the neurological mechanism behind déjà vu?",
+    "topic_zh": "既视感背后的神经机制是什么？"
+  },
+  {
+    "prompt_id": "p020",
+    "topic_en": "What is cosmic inflation?",
+    "topic_zh": "什么是宇宙暴胀？"
+  },
+  {
+    "prompt_id": "p021",
+    "topic_en": "What is a zero-knowledge proof?",
+    "topic_zh": "什么是零知识证明？"
+  },
+  {
+    "prompt_id": "p022",
+    "topic_en": "What is the evidence for the transgenerational transmission of epigenetic effects caused by famine and psychological trauma?",
+    "topic_zh": "关于饥荒和心理创伤引起的表观遗传效应跨代传递的证据有哪些？"
+  },
+  {
+    "prompt_id": "p023",
+    "topic_en": "What role did Jupiter's inward migration play in shaping the early solar system?",
+    "topic_zh": "木星向内迁移在塑造早期太阳系中发挥了什么作用？"
+  },
+  {
+    "prompt_id": "p024",
+    "topic_en": "What impact did Gutenberg's movable type printing press have on the accessibility and dissemination of knowledge in Europe?",
+    "topic_zh": "古腾堡活字印刷术对欧洲知识的可及性和传播产生了什么影响？"
+  },
+  {
+    "prompt_id": "p025",
+    "topic_en": "What is the central principle of Ramsey theory regarding order and disorder in large structures?",
+    "topic_zh": "兰姆齐理论关于大型结构中秩序与无序的核心原则是什么？"
+  },
+  {
+    "prompt_id": "p026",
+    "topic_en": "What are the potential benefits and risks of using CRISPR for human germline editing?",
+    "topic_zh": "使用CRISPR进行人类生殖系编辑的潜在益处和风险是什么？"
+  },
+  {
+    "prompt_id": "p027",
+    "topic_en": "How do continental drift and plate tectonics reshape Earth's geography over geological time?",
+    "topic_zh": "大陆漂移和板块构造如何在地质时间尺度上重塑地球的地理格局？"
+  },
+  {
+    "prompt_id": "p028",
+    "topic_en": "What is the Antikythera mechanism?",
+    "topic_zh": "安提基特拉机械装置是什么？"
+  },
+  {
+    "prompt_id": "p029",
+    "topic_en": "What are rogue planets?",
+    "topic_zh": "流浪行星是什么？"
+  },
+  {
+    "prompt_id": "p030",
+    "topic_en": "How is cognition distributed among the arms of an octopus?",
+    "topic_zh": "章鱼触手中的认知是如何分布的？"
+  },
+  {
+    "prompt_id": "p031",
+    "topic_en": "What are the trade-offs associated with the Neolithic transition to agriculture?",
+    "topic_zh": "向农业过渡的新石器时代变革带来了哪些权衡取舍？"
+  },
+  {
+    "prompt_id": "p032",
+    "topic_en": "What information did Inca khipus record?",
+    "topic_zh": "印加奇普记录了哪些信息？"
+  },
+  {
+    "prompt_id": "p033",
+    "topic_en": "What is entropy?",
+    "topic_zh": "什么是熵？"
+  },
+  {
+    "prompt_id": "p034",
+    "topic_en": "How do unreliable narrators influence a reader's interpretation?",
+    "topic_zh": "不可靠叙述者如何影响读者的解读？"
+  },
+  {
+    "prompt_id": "p035",
+    "topic_en": "What dramatic technique is illustrated by the audience knowing a threat that characters are unaware of?",
+    "topic_zh": "观众知晓角色未察觉的威胁这一情节体现了哪种戏剧技巧？"
+  },
+  {
+    "prompt_id": "p036",
+    "topic_en": "What is the Banach-Tarski paradox?",
+    "topic_zh": "巴拿赫-塔斯基悖论是什么？"
+  },
+  {
+    "prompt_id": "p037",
+    "topic_en": "What is the Monty Hall problem?",
+    "topic_zh": "什么是蒙提霍尔问题？"
+  },
+  {
+    "prompt_id": "p038",
+    "topic_en": "What is the concept of the sublime in relation to alpine storms?",
+    "topic_zh": "高山风暴中的崇高概念是什么？"
+  },
+  {
+    "prompt_id": "p039",
+    "topic_en": "How does the P versus NP problem affect modern cryptographic security?",
+    "topic_zh": "P对NP问题如何影响现代加密安全？"
+  },
+  {
+    "prompt_id": "p040",
+    "topic_en": "What is the concept of Ma in Japanese aesthetics?",
+    "topic_zh": "日本美学中的“间”（Ma）概念是什么？"
+  },
+  {
+    "prompt_id": "p041",
+    "topic_en": "How does a tardigrade survive exposure to the vacuum of space?",
+    "topic_zh": "水熊虫如何在太空真空环境中生存？"
+  },
+  {
+    "prompt_id": "p042",
+    "topic_en": "How do network effects influence the value and growth of digital platforms?",
+    "topic_zh": "网络效应如何影响数字平台的价值与增长？"
+  },
+  {
+    "prompt_id": "p043",
+    "topic_en": "What are the main technical and physical challenges facing the terraforming of Mars?",
+    "topic_zh": "火星地球化改造面临的主要技术和物理挑战是什么？"
+  },
+  {
+    "prompt_id": "p044",
+    "topic_en": "What is the role of ringwoodite in Earth's mantle regarding water storage?",
+    "topic_zh": "林伍德石在地幔中的储水作用是什么？"
+  },
+  {
+    "prompt_id": "p045",
+    "topic_en": "How did knowledge of sericulture spread beyond China?",
+    "topic_zh": "蚕桑知识是如何传播到中国以外的？"
+  },
+  {
+    "prompt_id": "p046",
+    "topic_en": "What is the significance of Jean-François Champollion's decipherment of Egyptian hieroglyphs?",
+    "topic_zh": "让-弗朗索瓦·商博良破译埃及象形文字的意义是什么？"
+  },
+  {
+    "prompt_id": "p047",
+    "topic_en": "How does the process of an infant learning to walk compare to reinforcement learning?",
+    "topic_zh": "婴儿学步的过程与强化学习有何相似之处？"
+  },
+  {
+    "prompt_id": "p048",
+    "topic_en": "What is the psychological function of nostalgia in modifying memories of the past?",
+    "topic_zh": "怀旧在修改过去记忆方面的心理功能是什么？"
+  },
+  {
+    "prompt_id": "p049",
+    "topic_en": "What is cryovolcanism and how does it function on icy moons?",
+    "topic_zh": "什么是冰火山作用，它在冰质卫星上是如何运作的？"
+  },
+  {
+    "prompt_id": "p050",
+    "topic_en": "What is phantom limb syndrome?",
+    "topic_zh": "什么是幻肢综合征？"
+  },
+  {
+    "prompt_id": "p051",
+    "topic_en": "What is the veil of ignorance?"
+  },
+  {
+    "prompt_id": "p052",
+    "topic_en": "How do regional dialects and cultural traditions form in songbird populations?"
+  },
+  {
+    "prompt_id": "p053",
+    "topic_en": "What is the metabolic rate and energy source of chemolithotrophic microbes in Earth's deep subsurface?"
+  },
+  {
+    "prompt_id": "p054",
+    "topic_en": "What factors contributed to the Late Bronze Age collapse in the eastern Mediterranean?"
+  },
+  {
+    "prompt_id": "p055",
+    "topic_en": "What is the mechanism and long-term consequence of Hawking radiation for black holes?"
+  },
+  {
+    "prompt_id": "p056",
+    "topic_en": "What hypothetical experiences characterize digital consciousness?"
+  },
+  {
+    "prompt_id": "p057",
+    "topic_en": "What is the role of metaphor in human cognition?"
+  },
+  {
+    "prompt_id": "p058",
+    "topic_en": "What is the nature of virtual particles and quantum foam in empty space?"
+  },
+  {
+    "prompt_id": "p059",
+    "topic_en": "What biological changes characterized the Cambrian explosion?"
+  },
+  {
+    "prompt_id": "p060",
+    "topic_en": "How should poetry translators balance literal meaning against rhythm and tone?"
+  },
+  {
+    "prompt_id": "p061",
+    "topic_en": "What is the process of coral bleaching and its effects on reef ecosystems?"
+  },
+  {
+    "prompt_id": "p062",
+    "topic_en": "What sensory and social details characterize the atmosphere of a Silk Road caravanserai at dusk?"
+  },
+  {
+    "prompt_id": "p063",
+    "topic_en": "How do recommendation algorithms affect the shared informational baseline necessary for civic discourse?"
+  },
+  {
+    "prompt_id": "p064",
+    "topic_en": "What is the subjective experience of time dilation for a traveler aboard a relativistic spacecraft?"
+  },
+  {
+    "prompt_id": "p065",
+    "topic_en": "What is the illusion of explanatory depth?"
+  },
+  {
+    "prompt_id": "p066",
+    "topic_en": "What is the function of the suprachiasmatic nucleus?"
+  },
+  {
+    "prompt_id": "p067",
+    "topic_en": "How does the ribosome synthesize a protein from mRNA?"
+  },
+  {
+    "prompt_id": "p068",
+    "topic_en": "What is the physical and emotional experience of hearing a bowed string instrument?"
+  },
+  {
+    "prompt_id": "p069",
+    "topic_en": "What are the historical and cultural implications of the destruction of the Library of Alexandria?"
+  },
+  {
+    "prompt_id": "p070",
+    "topic_en": "How do scientists combine human intuition and machine intelligence in research?"
+  },
+  {
+    "prompt_id": "p071",
+    "topic_en": "What is the philosophical zombie thought experiment proposed by David Chalmers?"
+  },
+  {
+    "prompt_id": "p072",
+    "topic_en": "Is free will compatible with physical determinism?"
+  },
+  {
+    "prompt_id": "p073",
+    "topic_en": "What are the benefits of data science communities?"
+  },
+  {
+    "prompt_id": "p074",
+    "topic_en": "What is the role of imaginary numbers in describing physical phenomena?"
+  },
+  {
+    "prompt_id": "p075",
+    "topic_en": "What is the historical relationship between cryptography and cryptanalysis?"
+  },
+  {
+    "prompt_id": "p076",
+    "topic_en": "How does stream-of-consciousness narration represent shifts in thought and perception?"
+  },
+  {
+    "prompt_id": "p077",
+    "topic_en": "What is the philosophical concept of the evil demon or Cartesian doubt?"
+  },
+  {
+    "prompt_id": "p078",
+    "topic_en": "What is the nature of personal identity in Derek Parfit's teleportation thought experiment?"
+  },
+  {
+    "prompt_id": "p079",
+    "topic_en": "What is the proposed role of molecular nanotechnology in reversing aging and repairing cellular damage?"
+  },
+  {
+    "prompt_id": "p080",
+    "topic_en": "What is dark energy and how does it affect the long-term expansion of the universe?"
+  },
+  {
+    "prompt_id": "p081",
+    "topic_en": "What is lost when a language becomes extinct?"
+  },
+  {
+    "prompt_id": "p082",
+    "topic_en": "How might viewing Earth from space influence perspectives on national borders and conflict?"
+  },
+  {
+    "prompt_id": "p083",
+    "topic_en": "How did the Event Horizon Telescope combine data from observatories around the world to image a black hole?"
+  },
+  {
+    "prompt_id": "p084",
+    "topic_en": "What is Shannon's information entropy?"
+  },
+  {
+    "prompt_id": "p085",
+    "topic_en": "How does the PageRank algorithm use a random surfer model to measure webpage importance?"
+  },
+  {
+    "prompt_id": "p086",
+    "topic_en": "What ecological effects did the reintroduction of wolves have on the vegetation and river geography of Yellowstone National Park?"
+  },
+  {
+    "prompt_id": "p087",
+    "topic_en": "How do geographically distributed contributors develop open-source software?"
+  },
+  {
+    "prompt_id": "p088",
+    "topic_en": "How does the Ship of Theseus paradox apply to personal identity and memory?"
+  },
+  {
+    "prompt_id": "p089",
+    "topic_en": "What is the ethical distinction between pulling a lever and pushing a person off a footbridge in the trolley problem?"
+  },
+  {
+    "prompt_id": "p090",
+    "topic_en": "What are the physical characteristics and effects of gravity on a neutron star?"
+  },
+  {
+    "prompt_id": "p091",
+    "topic_en": "What are atmospheric rivers and how do they affect coastal regions?"
+  },
+  {
+    "prompt_id": "p092",
+    "topic_en": "What causes a violin and a brass horn to produce different timbres when playing the same pitch?"
+  },
+  {
+    "prompt_id": "p093",
+    "topic_en": "What is Göbekli Tepe?"
+  },
+  {
+    "prompt_id": "p094",
+    "topic_en": "What are the leading hypotheses explaining the silence of the universe in relation to the Fermi Paradox?"
+  },
+  {
+    "prompt_id": "p095",
+    "topic_en": "How has the nature of money evolved from physical commodities to digital abstractions?"
+  },
+  {
+    "prompt_id": "p096",
+    "topic_en": "What are the implications of split-brain experiments for the concept of a unified self?"
+  },
+  {
+    "prompt_id": "p097",
+    "topic_en": "What is the function of the semicircular canals in the inner ear?"
+  },
+  {
+    "prompt_id": "p098",
+    "topic_en": "Why do humans rapidly adapt to happiness?"
+  },
+  {
+    "prompt_id": "p099",
+    "topic_en": "What is David Hume's problem of induction?"
+  },
+  {
+    "prompt_id": "p100",
+    "topic_en": "How does the fungal mycelial network function beneath forest floors?"
+  },
+  {
+    "prompt_id": "p101",
+    "topic_en": "How are aurochs depicted in prehistoric cave paintings?"
+  },
+  {
+    "prompt_id": "p102",
+    "topic_en": "What is the tragedy of the commons?"
+  },
+  {
+    "prompt_id": "p103",
+    "topic_en": "What is the global oceanic thermohaline circulation?"
+  },
+  {
+    "prompt_id": "p104",
+    "topic_en": "Can we ever know if two people experience the same color qualia despite using identical language and behavior?"
+  },
+  {
+    "prompt_id": "p105",
+    "topic_en": "What are the evolutionary origins and ecological functions of bioluminescence in deep-sea organisms?"
+  },
+  {
+    "prompt_id": "p106",
+    "topic_en": "How does learning reshape the physical structure of the adult brain?"
+  },
+  {
+    "prompt_id": "p107",
+    "topic_en": "What is the cosmic microwave background?"
+  },
+  {
+    "prompt_id": "p108",
+    "topic_en": "How do plants use airborne chemical signals to warn neighboring plants of caterpillar attacks?"
+  },
+  {
+    "prompt_id": "p109",
+    "topic_en": "What is life like aboard a generation ship?"
+  },
+  {
+    "prompt_id": "p110",
+    "topic_en": "What methods did Polynesian wayfinders use to navigate the Pacific Ocean without instruments?"
+  },
+  {
+    "prompt_id": "p111",
+    "topic_en": "What is Gödel's speedup theorem?"
+  },
+  {
+    "prompt_id": "p112",
+    "topic_en": "How does slime mold form efficient networks in maze and transport-network experiments?"
+  },
+  {
+    "prompt_id": "p113",
+    "topic_en": "How does measuring a photon's path affect single-photon interference?"
+  },
+  {
+    "prompt_id": "p114",
+    "topic_en": "What organisms live around hydrothermal vents?"
+  },
+  {
+    "prompt_id": "p115",
+    "topic_en": "How might a conscious entity infer that it inhabits a simulation?"
+  },
+  {
+    "prompt_id": "p116",
+    "topic_en": "Why would a person refuse to plug into Nozick's experience machine?"
+  },
+  {
+    "prompt_id": "p117",
+    "topic_en": "What is the Kessler syndrome?"
+  },
+  {
+    "prompt_id": "p118",
+    "topic_en": "What is the core claim of Searle's Chinese Room argument regarding syntax and semantics?"
+  },
+  {
+    "prompt_id": "p119",
+    "topic_en": "What information about past atmospheres and volcanic activity is preserved in Antarctic ice core bubbles?"
+  },
+  {
+    "prompt_id": "p120",
+    "topic_en": "What is the ultimate fate of the universe according to the concept of heat death?"
+  },
+  {
+    "prompt_id": "p121",
+    "topic_en": "What happens when Mary leaves the black-and-white room and sees red for the first time?"
+  },
+  {
+    "prompt_id": "p122",
+    "topic_en": "What is the biological process and impact of cellular senescence?"
+  },
+  {
+    "prompt_id": "p123",
+    "topic_en": "How does the Fourier transform analyze a sound waveform?"
+  },
+  {
+    "prompt_id": "p124",
+    "topic_en": "What are the characteristics of the script and illustrations in the Voynich manuscript?"
+  },
+  {
+    "prompt_id": "p125",
+    "topic_en": "How does the duration of human civilization compare to the total age of Earth?"
+  },
+  {
+    "prompt_id": "p126",
+    "topic_en": "What is semantic satiation?"
+  },
+  {
+    "prompt_id": "p127",
+    "topic_en": "What did Alan Turing prove about the existence of a universal algorithm to determine if any computer program halts?"
+  },
+  {
+    "prompt_id": "p128",
+    "topic_en": "Why does nature frequently exhibit fractal geometry across different scales?"
+  },
+  {
+    "prompt_id": "p129",
+    "topic_en": "What is the endosymbiotic theory?"
+  },
+  {
+    "prompt_id": "p130",
+    "topic_en": "What was the source of the gravitational waves detected in LIGO's first observation?"
+  },
+  {
+    "prompt_id": "p131",
+    "topic_en": "What are the implications of a civilization building and inhabiting a Dyson sphere?"
+  },
+  {
+    "prompt_id": "p132",
+    "topic_en": "What is Joseph Schumpeter's concept of creative destruction?"
+  },
+  {
+    "prompt_id": "p133",
+    "topic_en": "What is synesthesia?"
+  },
+  {
+    "prompt_id": "p134",
+    "topic_en": "What is a quasar?"
+  },
+  {
+    "prompt_id": "p135",
+    "topic_en": "What does the comparison between Gothic cathedral architecture and music describe?"
+  },
+  {
+    "prompt_id": "p136",
+    "topic_en": "How does the boundary of the Mandelbrot set exhibit self-similarity?"
+  },
+  {
+    "prompt_id": "p137",
+    "topic_en": "How does the interaction between solar wind and Earth's magnetosphere produce auroras?"
+  },
+  {
+    "prompt_id": "p138",
+    "topic_en": "How do Cooper pairs enable zero electrical resistance in superconductors?"
+  },
+  {
+    "prompt_id": "p139",
+    "topic_en": "How does stress influence the brain's handling of cognitive dissonance?"
+  },
+  {
+    "prompt_id": "p140",
+    "topic_en": "What is the Collatz conjecture?"
+  },
+  {
+    "prompt_id": "p141",
+    "topic_en": "How does the Hilbert Hotel paradox demonstrate that a fully occupied hotel with infinitely many rooms can accommodate an additional guest?"
+  },
+  {
+    "prompt_id": "p142",
+    "topic_en": "How did campfire storytelling contribute to the survival of early Homo sapiens?"
+  },
+  {
+    "prompt_id": "p143",
+    "topic_en": "How do Reed-Solomon codes use polynomial mathematics to correct burst errors in spacecraft telemetry and optical discs?"
+  },
+  {
+    "prompt_id": "p144",
+    "topic_en": "What is quantum entanglement?"
+  },
+  {
+    "prompt_id": "p145",
+    "topic_en": "What is the bystander effect?"
+  },
+  {
+    "prompt_id": "p146",
+    "topic_en": "What is the function of mycorrhizal networks in forest ecosystems?"
+  },
+  {
+    "prompt_id": "p147",
+    "topic_en": "What does the high-dimensional latent space of a large language model represent?"
+  },
+  {
+    "prompt_id": "p148",
+    "topic_en": "How does Conway's Game of Life demonstrate the emergence of complexity from simple rules?"
+  },
+  {
+    "prompt_id": "p149",
+    "topic_en": "What causes the feeling of revulsion associated with the uncanny valley?"
+  },
+  {
+    "prompt_id": "p150",
+    "topic_en": "What is the Voyager Golden Record?"
+  }
+]
