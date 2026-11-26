@@ -57,7 +57,7 @@
 
 ## 技术附录与一键复现
 
-- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md)
+- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 待办与谱系学路线图](TODO.md)
 - **核心代码**：[探针与几何库 (`src/osteology`)](src/osteology) · [采样与绘图脚本 (`scripts/`)](scripts) · [单元测试 (`tests/`)](tests)
 
 ```bash

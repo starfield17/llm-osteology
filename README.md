@@ -57,7 +57,7 @@ Each essay tells one arc of the investigation, links forward and back to its sib
 
 ## Technical Reference & Artifacts
 
-- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md)
+- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 Roadmap / TODO](TODO.md)
 - **Code & Reproducibility**: [Probe & Analysis Library (`src/osteology`)](src/osteology) · [Pipeline & Figure Scripts (`scripts/`)](scripts) · [Unit Tests (`tests/`)](tests)
 
 ### Quick Reproducibility
