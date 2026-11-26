@@ -1,0 +1,25 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & credentials
+.env
+.env.*
+*.key
+*token*
+*secret*
+
+# Third-party competition data (never redistribute raw Kaggle files)
+data/kaggle/
+train.csv
+test.csv
+
+# Large binary artifacts & OS junk
+*.npz
+*.pt
+*.safetensors
+.DS_Store
+__MACOSX/
