@@ -23,7 +23,7 @@ And along the way, real-world API anomalies kept turning the lab into a live for
 
 ---
 
-## Five-Part Essay Series (`docs/en/`)
+## Six-Part Essay Series (`docs/en/`)
 
 Each essay tells one arc of the investigation, links forward and back to its siblings, and stays anchored to the audited data files and frozen figures:
 
@@ -37,6 +37,8 @@ Each essay tells one arc of the investigation, links forward and back to its sib
    Dissecting every weird anomaly we tripped over in hosted APIs: `gpt-5.6-terra`'s ~60/40 prompt-token split, `grok-4.7-build`'s fixed upstream context and `+44.5 pp` Layer-42 Chinese rescue, `glm-5.3`'s 30 thinking-cap casualties, and the two bilingual outliers (`deepseek-v4.1-flash` and `qwen4-max`), including what language-conditioned guardrails can and cannot explain.
 5. **[05 · Chronology, Counter-Examples, and Where Osteology Stops](docs/en/05_chronology_and_limits.md)**
    Juxtaposing 2026 public release dates and anti-distillation disclosures against Study 2 Layer-42 proximity (`kimi-k3 → kimi-k3.1-pro`, `glm-5.3`, `qwen4-max`), paired directly with explicit counter-examples (`deepseek-v4.1-flash`, `qwen3.8-2.4t-a95b`) and the epistemic boundary between behavioral convergence and training provenance.
+6. **[06 · Margin Notes for Future Travelers: From Osteology to Mechanistic Lineage](docs/en/06_margin_notes_toward_phylogenetics.md)**
+   Why biological phylogenetics breaks down on LLMs (horizontal gene transfer, epigenetic wrapper drift, and the identifiability wall), paired with **five falsifiable attack vectors** (`Base × Teacher` open-weight 2×2 calibration, `Lab vs. Era` 2023–2026 longitudinal pull, generational $\Delta$ trajectories, neutral-mutation stability filters, Study 3B interventions) and a verified supply map of **45 zero-API-cost public corpora**.
 
 ---
 
@@ -57,7 +59,7 @@ Each essay tells one arc of the investigation, links forward and back to its sib
 
 ## Technical Reference & Artifacts
 
-- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 Roadmap / TODO](TODO.md)
+- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 Roadmap / TODO](TODO.md) · [Study 3 Public Corpora Catalog](docs/STUDY3_PUBLIC_CORPORA.md)
 - **Code & Reproducibility**: [Probe & Analysis Library (`src/osteology`)](src/osteology) · [Pipeline & Figure Scripts (`scripts/`)](scripts) · [Unit Tests (`tests/`)](tests)
 
 ### Quick Reproducibility

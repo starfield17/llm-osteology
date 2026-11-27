@@ -1,6 +1,6 @@
 # 05 · Chronology, Counter-Examples, and Where Osteology Stops
 
-> *Part 5 of the LLM Osteology series · [中文版](../zh/05_chronology_and_limits.md) · Prev: [04 · Wild API Forensics](04_wild_api_forensics.md) · Back to [Overview](../../README.md)*
+> *Part 5 of the LLM Osteology series · [中文版](../zh/05_chronology_and_limits.md) · Prev: [04 · Wild API Forensics](04_wild_api_forensics.md) · Next: [06 · Margin Notes for Future Travelers](06_margin_notes_toward_phylogenetics.md) · Back to [Overview](../../README.md)*
 
 ![Study 2 Bilingual Depth Profile and Cross-Lingual Alignment](../../figures/study2_depth_and_transfer.png)
 
@@ -74,6 +74,6 @@ Strip away speculation, and here is the bedrock that survives every audit in thi
 2. **Depth separates surface tells (`L21`) from cross-lingual geometry (`L42`).** Gemma Layer 42 aligns English and Chinese 16×16 model geometries at **`r = +0.8452` (`p = 0.0001`)** and preserves **`r = +0.891` EN / `+0.924` ZH** across contrasting genres, allowing zero-shot cross-lingual model identification at **`41.63%` `ZH → EN`** (`p = 0.0001`).
 3. **Protocol boundaries are real—and measurable.** Mixing unaligned historical wrappers wrecks cross-corpus probes (`qwen3.8-max-0902` landing `1.433` units away; Room A ↔ Room B six-anchor Mantel **`r = +0.154, p = 0.701`**), while within a single controlled protocol relative geometry holds across languages, genres, and even mid-stream gateway splits (`gpt-5.6-terra` invariant at `EN L42`).
 
-If you decide to push this further—testing Study 3 guardrail perturbations, adding fresh 2027 endpoints under the exact 150-prompt schema, or plugging a second outside-family observer beside `Gemma-4-E4B`—everything you need to run the probes and audit every number is already sitting cleanly in [`src/osteology`](../../src/osteology), [`scripts/`](../../scripts), and [`docs/STUDY2_REPORT.md`](../STUDY2_REPORT.md).
+If you decide to push this further—testing Study 3 guardrail perturbations, adding fresh 2027 endpoints under the exact 150-prompt schema, or plugging a second outside-family observer beside `Gemma-4-E4B`—everything you need to run the probes and audit every number is already sitting cleanly in [`src/osteology`](../../src/osteology), [`scripts/`](../../scripts), and [`docs/STUDY2_REPORT.md`](../STUDY2_REPORT.md). For our concrete critique of naive LLM phylogenetics, five falsifiable attack vectors (`Base × Teacher` open-weight 2×2 calibration, `Lab vs. Era` longitudinal pull, generational $\Delta$ trajectories, neutral-mutation filters, and Study 3B interventions), and a verified map of 45 zero-API-cost public corpora, continue to the epilogue: **[06 · Margin Notes for Future Travelers](06_margin_notes_toward_phylogenetics.md)**.
 
-*(End of series · Return to [README](../../README.md) or [01 · Origin & Three Islands](01_origin_and_three_islands.md).)*
+*(Next: [06 · Margin Notes for Future Travelers](06_margin_notes_toward_phylogenetics.md) · Return to [README](../../README.md).)*

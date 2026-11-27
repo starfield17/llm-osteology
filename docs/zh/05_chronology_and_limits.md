@@ -1,6 +1,6 @@
 # 05 · 2026 时间线对照、诚实的反例，以及骨相学不能证明什么
 
-> *LLM Osteology 专题第五篇 · [English version](../en/05_chronology_and_limits.md) · 上一篇：[04 · 真实 API 破案现场](04_wild_api_forensics.md) · 返回：[项目总览](../../README.zh-CN.md)*
+> *LLM Osteology 专题第五篇 · [English version](../en/05_chronology_and_limits.md) · 上一篇：[04 · 真实 API 破案现场](04_wild_api_forensics.md) · 下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 返回：[项目总览](../../README.zh-CN.md)*
 
 ![Study 2 双语深度分化与跨语言几何对齐](../../figures/study2_depth_and_transfer.png)
 
@@ -75,6 +75,6 @@ Study 2 确实摆出了令人惊讶的时间线与几何共舞（比如 7 月节
 2. **深度把“辨识个体（`L21`）”和“跨语言同构（`L42`）”拆成了两件事。** Gemma 第 42 层把中英文 16×16 几何对齐到了 **`Mantel r = +0.8452`（`p = 0.0001`）**，并在四类截然不同的文体间保住 **`+0.891` 英 / `+0.924` 中**；正是这副隐式双语骨架，撑起了 **`41.63%` `ZH → EN`**（`6.7×` 随机）的跨语言零样本识人。
 3. **协议边界比“更大模型”更诚实。** 只要跨过不可控的历史提示封装与缩放基准，哪怕共享 6 个锚点、算完 720 次精确置换，Room A ↔ Room B 也只能交出一个清醒的零结果（**`r = +0.154, p = 0.701`**）；而只要锁死同一套干净协议，骨架连横跨中英文、四种体裁和网关半途注入都能站稳。
 
-如果将来你打算继续往下挖——无论是把 Study 3 的护栏对照补上、按这 150 对中英题继续接入 2027 年的新模型，还是在 `Gemma-4-E4B` 旁边再加一台非同源的开源旁观机——重跑采样、抽特征和画图的全部脚本都已经安静地躺在 [`src/osteology`](../../src/osteology)、[`scripts/`](../../scripts) 与 [`docs/STUDY2_REPORT.md`](../STUDY2_REPORT.md) 里了。
+如果将来你打算继续往下挖——无论是把 Study 3 的护栏对照补上、按这 150 对中英题继续接入 2027 年的新模型，还是在 `Gemma-4-E4B` 旁边再加一台非同源的开源旁观机——重跑采样、抽特征和画图的全部脚本都已经安静地躺在 [`src/osteology`](../../src/osteology)、[`scripts/`](../../scripts) 与 [`docs/STUDY2_REPORT.md`](../STUDY2_REPORT.md) 里了。至于为什么生物谱系学不能直接照搬、留给后来者的五条可证伪突破路线（开源 2×2 `亲爹×养父` 因果定标、`Lab vs. Era` 跨三年拉力赛、代际差分 $\Delta$、中性微习惯门禁与 Study 3B 干预），以及 45 个零 API 成本的公域多模型语料地图，请接着读尾声：**[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md)**。
 
-*(全系列完 · 返回 [中文总览](../../README.zh-CN.md) 或重读 [01 · 意外的起点与三座大陆](01_origin_and_three_islands.md)。)*
+*(下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 返回 [中文总览](../../README.zh-CN.md)。)*

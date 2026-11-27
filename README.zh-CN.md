@@ -23,9 +23,9 @@
 
 ---
 
-## 五篇联载专题文章（`docs/zh/`）
+## 六篇联载专题文章（`docs/zh/`）
 
-为了不让长篇流水账挤爆入口页，我们把完整故事和审计证据拆成了五篇互相咬合的专题（每篇都配有镜像英文版）：
+为了不让长篇流水账挤爆入口页，我们把完整故事、审计证据与留给后来者的开放路线拆成了六篇互相咬合的专题（每篇都配有镜像英文版）：
 
 1. **[01 · 意外的起点：从 `name-that-llm` 支线扒出的三座大陆（含「Gemini 孤岛」专节）](docs/zh/01_origin_and_three_islands.md)**
    这只研究猫头最初是怎么从比赛支线跑偏出来的？为什么词都被扒光了还是 `94.5%` 落在同一座岛内？以及最让我们着迷的**「Gemini 孤岛」现象**——它高墙深院到连一个跨岛最近邻都没有，也正是它亲手把 Gemini 送出了 Study 2 的选手席，只留下表亲 `Gemma-4-E4B` 坐上中立裁判台。
@@ -37,6 +37,8 @@
    端上四起一线的模型侦探案：`gpt-5.6-terra` 4,400+ token 的双通道天然对照实验、`grok-4.7-build` 固定上游提示下的深层招魂、`glm-5.3` 思考预算截断对表层分类器的欺骗，以及唯二在中英文里长相分裂的 `deepseek-v4.1-flash` 与 `qwen4-max`（并聊聊“语言条件化护栏”在其中的可能位置与边界）。
 5. **[05 · 2026 时间线对照、诚实的反例，以及骨相学不能证明什么](docs/zh/05_chronology_and_limits.md)**
    把 2026 年的公开模型发布日程、业内反蒸馏披露与 `L42` 邻近度变化摆在同一张时间轴上，同时坦白列出同样被点名却距离甚远的反例（`deepseek-v4.1-flash`、`qwen3.8-2.4t-a95b`），守住最关键的一条科研底线：**行为几何相近 ≠ 训练血统实锤**。
+6. **[06 · 留在书页空白处的批注：从骨相学走向谱系与机制（给后来者的路线图）](docs/zh/06_margin_notes_toward_phylogenetics.md)**
+   坦诚拆解为什么生物谱系学不能直接照搬到 LLM（水平基因转移、表观封装漂移与不可辨识性墙），并留下**五条真正可证伪的突破路线**（开源已知真值 `Base × Teacher` 2×2 因果定标、`Lab vs. Era` 跨三年拉力赛、代际漂移向量 $\Delta$ 与残差单纯形、中性微习惯门禁、Study 3B 护栏干预）以及 **45 个零 API 成本公域多模型语料补给地图**。
 
 ---
 
@@ -57,7 +59,7 @@
 
 ## 技术附录与一键复现
 
-- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 待办与谱系学路线图](TODO.md)
+- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 待办与后续路线图](TODO.md) · [Study 3 公域多模型语料目录](docs/STUDY3_PUBLIC_CORPORA.md)
 - **核心代码**：[探针与几何库 (`src/osteology`)](src/osteology) · [采样与绘图脚本 (`scripts/`)](scripts) · [单元测试 (`tests/`)](tests)
 
 ```bash
