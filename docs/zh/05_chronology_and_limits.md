@@ -1,6 +1,6 @@
 # 05 · 2026 时间线、数据与算力供应链，以及骨相学的双向边界
 
-> *LLM Osteology 专题第五篇 · [English version](../en/05_chronology_and_limits.md) · 上一篇：[04 · 真实 API 破案现场](04_wild_api_forensics.md) · 下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 姊妹供应链专著：[`porous-frontier`](https://github.com/starfield17/porous-frontier) · 返回：[项目总览](../../README.zh-CN.md)*
+> *LLM Osteology 专题第五篇 · [English version](../en/05_chronology_and_limits.md) · 上一篇：[04 · 真实 API 破案现场](04_wild_api_forensics.md) · 下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 姊妹供应链专著：[`llm-political-economy`](https://github.com/starfield17/llm-political-economy) · 返回：[项目总览](../../README.zh-CN.md)*
 
 ![Study 2 双语深度分化与跨语言几何对齐](../../figures/study2_depth_and_transfer.png)
 
@@ -51,7 +51,7 @@
 
 就像买宽基指数不需要去查清下游每只成分股的私下合同一样，**想回答“跨模型分布流动到底是不是行业级真实存在（行业 Beta）”，直接查训练数据、API 流通与受限算力的上下游供应链，比盯着单个模型的句法曲线直接得多。**
 
-由于 2024–2026 年的完整供应链一手账册、DOJ 算力走私与治理分析已成长为一部独立专题，完整 61 条核验来源、图版与未观测空白清单现已独立成册于姊妹仓库 **[`porous-frontier`](https://github.com/starfield17/porous-frontier)**。这里仅提炼直接决定我们如何解读骨相图谱的**四条核心管道摘要**：
+由于 2024–2026 年的完整供应链一手账册、DOJ 算力走私与治理分析已成长为一部独立专题，完整 61 条核验来源、图版与未观测空白清单现已独立成册于姊妹仓库 **[`llm-political-economy`](https://github.com/starfield17/llm-political-economy)**。这里仅提炼直接决定我们如何解读骨相图谱的**四条核心管道摘要**：
 
 ### 管道 1 · 顶层完全合法的同源采购（~$500M/年 “Piggybacking”）
 - 据 *Forbes*（2026 年 8 月）与 *ChinaTalk*（2026 年 11 月 11 日，*Piggybacking to the Frontier*）联合调查估算，至少 **9 家美国本土 AI 数据商**（含 Mercor、Surge AI、Turing、AfterQuery、Invisible 等，核实程度不一）每年通过商业渠道向中国 AI 实验室（阿里、腾讯、字节、月之暗面、智谱等）出售总额约 **5 亿美元**的训练数据（覆盖专家推理、代码、评测与 **RL 仿真环境**全品类，RL 单项净占比未公开）。
@@ -110,8 +110,8 @@
 1. **扒光实词，模型的“骨架”依然站得住。** 只靠纯句法、条件机会残差以及一个零家族重叠的外族冻结 4B 观察者（`google/gemma-4-E4B`），就能在 16 个前沿模型里拉出 **`57.67%` 英文 / `51.67%` 中文**的 16 分类平衡准确率（等体裁 `61.28% / 53.54%`，随机的 `9.8× / 8.6×`），也能把 Study 1 的 2,699 篇短文以 **`94.48%`** 关进三座大陆（包括自成壁垒的 **Gemini 孤岛**）。
 2. **深度把“辨识个体（`L21`）”和“跨语言同构（`L42`）”拆成了两件事。** Gemma 第 42 层把中英文 16×16 几何对齐到了 **`Mantel r = +0.8452`（`p = 0.0001`）**，并在四类截然不同的文体间保住 **`+0.891` 英 / `+0.924` 中**；正是这副隐式双语骨架，撑起了 **`41.63%` `ZH → EN`**（`6.7×` 随机）的跨语言零样本识人。
 3. **协议边界比“更大模型”更诚实。** 只要跨过不可控的历史提示封装与缩放基准，哪怕共享 6 个锚点、算完 720 次精确置换，Room A ↔ Room B 也只能交出一个清醒的零结果（**`r = +0.154, p = 0.701`**）；而只要锁死同一套干净协议，骨架连横跨中英文、四种体裁和网关半途注入都能站稳。
-4. **产业 Beta 与文本表型各司其职。** 回答“跨模型分布流动是否存在”，要看供应链一手账本、平台威胁情报与监管案卷（详见姊妹仓库 [`porous-frontier`](https://github.com/starfield17/porous-frontier)）；而文本骨相学真正不可替代的价值，不是客串双向不可辨识的“血统测谎仪”，而是忠实拍下经过合法同源采购、灰产代理、Judge 筛选与风格洗白全部作用后，最终稳定留在模型输出里的行为表型 X 光片。
+4. **产业 Beta 与文本表型各司其职。** 回答“跨模型分布流动是否存在”，要看供应链一手账本、平台威胁情报与监管案卷（详见姊妹仓库 [`llm-political-economy`](https://github.com/starfield17/llm-political-economy)）；而文本骨相学真正不可替代的价值，不是客串双向不可辨识的“血统测谎仪”，而是忠实拍下经过合法同源采购、灰产代理、Judge 筛选与风格洗白全部作用后，最终稳定留在模型输出里的行为表型 X 光片。
 
 至于为什么生物谱系学不能直接照搬、留给后来者的五条可证伪突破路线（开源 `2×2` `亲爹×养父` 因果定标、`Lab vs. Era` 跨三年拉力赛、代际差分 $\Delta$、中性微习惯门禁与 Study 3B 干预），以及 45 个零 API 成本的公域多模型语料地图，请接着读尾声：**[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md)**。
 
-*(下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 姊妹供应链专著：[`porous-frontier`](https://github.com/starfield17/porous-frontier) · 返回 [中文总览](../../README.zh-CN.md)。)*
+*(下一篇：[06 · 留在书页空白处的批注](06_margin_notes_toward_phylogenetics.md) · 姊妹供应链专著：[`llm-political-economy`](https://github.com/starfield17/llm-political-economy) · 返回 [中文总览](../../README.zh-CN.md)。)*

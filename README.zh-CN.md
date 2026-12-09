@@ -2,7 +2,7 @@
 
 > **剥开词汇与修辞的皮肉，把前沿大模型的句法习惯、概率直觉与跨语言骨架照进同一张 X 光片。**
 
-*Read the [English version](README.md) · 双语专著 PDF：[English PDF](paper/llm_osteology_en.pdf) · [简体中文 PDF](paper/llm_osteology_zh.pdf) · 姊妹供应链与治理专著：[`porous-frontier`](https://github.com/starfield17/porous-frontier)。*
+*Read the [English version](README.md) · 双语专著 PDF：[English PDF](paper/llm_osteology_en.pdf) · [简体中文 PDF](paper/llm_osteology_zh.pdf) · 姊妹供应链与治理专著：[`llm-political-economy`](https://github.com/starfield17/llm-political-economy)。*
 
 ![Study 2 中文第 42 层风格几何图谱](figures/study2_zh_atlas.png)
 
@@ -36,7 +36,7 @@
 4. **[04 · 真实 API 破案现场：双通道网关、表层崩塌与双语漂移](docs/zh/04_wild_api_forensics.md)**
    端上四起一线的模型侦探案：`gpt-5.6-terra` 4,400+ token 的双通道天然对照实验、`grok-4.7-build` 固定上游提示下的深层招魂、`glm-5.3` 思考预算截断对表层分类器的欺骗，以及唯二在中英文里长相分裂的 `deepseek-v4.1-flash` 与 `qwen4-max`（并聊聊“语言条件化护栏”在其中的可能位置与边界）。
 5. **[05 · 2026 时间线、数据与算力供应链，以及骨相学的双向边界](docs/zh/05_chronology_and_limits.md)**
-   把 2026 年模型发布日历、一手威胁情报披露与 `L42` 邻近度对照铺开，正面补齐单靠文风的**双向不可辨识**（既防假阳性，也点破领域隔离与风格洗白带来的假阴性），并概括宏观**宽基供应链 Beta** 机制（完整 61 条一手账册、算力走私同构与治理分析已独立成册于姊妹仓库 [`porous-frontier`](https://github.com/starfield17/porous-frontier)）。
+   把 2026 年模型发布日历、一手威胁情报披露与 `L42` 邻近度对照铺开，正面补齐单靠文风的**双向不可辨识**（既防假阳性，也点破领域隔离与风格洗白带来的假阴性），并概括宏观**宽基供应链 Beta** 机制（完整 61 条一手账册、算力走私同构与治理分析已独立成册于姊妹仓库 [`llm-political-economy`](https://github.com/starfield17/llm-political-economy)）。
 6. **[06 · 留在书页空白处的批注：从骨相学走向谱系与机制（给后来者的路线图）](docs/zh/06_margin_notes_toward_phylogenetics.md)**
    坦诚拆解为什么生物谱系学不能直接照搬到 LLM（水平基因转移、表观封装漂移与不可辨识性墙），并留下**五条真正可证伪的突破路线**（开源已知真值 `Base × Teacher` 2×2 因果定标、`Lab vs. Era` 跨三年拉力赛、代际漂移向量 $\Delta$ 与残差单纯形、中性微习惯门禁、Study 3B 护栏干预）以及 **45 个零 API 成本公域多模型语料补给地图**。
 
@@ -59,7 +59,7 @@
 
 ## 技术附录与一键复现
 
-- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 待办与后续路线图](TODO.md) · [Study 3 公域多模型语料目录](docs/STUDY3_PUBLIC_CORPORA.md) · 姊妹供应链仓库：[`porous-frontier`](https://github.com/starfield17/porous-frontier)
+- **原始冻结文档**：[Study 1 线索与存档](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 统计全表](docs/STUDY2_REPORT.md) · [采样审计与 Schema v2 勘误](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 待办与后续路线图](TODO.md) · [Study 3 公域多模型语料目录](docs/STUDY3_PUBLIC_CORPORA.md) · 姊妹供应链仓库：[`llm-political-economy`](https://github.com/starfield17/llm-political-economy)
 - **核心代码**：[探针与几何库 (`src/osteology`)](src/osteology) · [采样与绘图脚本 (`scripts/`)](scripts) · [单元测试 (`tests/`)](tests)
 
 ```bash

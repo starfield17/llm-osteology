@@ -2,7 +2,7 @@
 
 > **Peeling off surface prose to map the syntactic, probabilistic, and cross-lingual skeletons of frontier LLMs.**
 
-*Read this in [简体中文](README.zh-CN.md) · Compiled Monograph PDFs: [English PDF](paper/llm_osteology_en.pdf) · [简体中文 PDF](paper/llm_osteology_zh.pdf) · Companion Supply-Chain & Governance Monograph: [`porous-frontier`](https://github.com/starfield17/porous-frontier).*
+*Read this in [简体中文](README.zh-CN.md) · Compiled Monograph PDFs: [English PDF](paper/llm_osteology_en.pdf) · [简体中文 PDF](paper/llm_osteology_zh.pdf) · Companion Supply-Chain & Governance Monograph: [`llm-political-economy`](https://github.com/starfield17/llm-political-economy).*
 
 ![Study 2 English L42 Stylistic Atlas](figures/study2_en_atlas.png)
 
@@ -36,7 +36,7 @@ Each essay tells one arc of the investigation, links forward and back to its sib
 4. **[04 · Forensics in the Wild: Split Gateways, Surface Collapse, and Bilingual Drift](docs/en/04_wild_api_forensics.md)**
    Dissecting every weird anomaly we tripped over in hosted APIs: `gpt-5.6-terra`'s ~60/40 prompt-token split, `grok-4.7-build`'s fixed upstream context and `+44.5 pp` Layer-42 Chinese rescue, `glm-5.3`'s 30 thinking-cap casualties, and the two bilingual outliers (`deepseek-v4.1-flash` and `qwen4-max`), including what language-conditioned guardrails can and cannot explain.
 5. **[05 · Chronology, Supply-Chain Beta, and the Two-Way Limits of Osteology](docs/en/05_chronology_and_limits.md)**
-   Juxtaposing 2026 release dates and verified threat-intelligence disclosures against Study 2 Layer-42 proximity, establishing **two-way unidentifiability** (both false positives and domain-isolated / style-scrubbed false negatives), and summarizing the macro **industry-beta supply-chain evidence** (expanded into our standalone sister monograph [`porous-frontier`](https://github.com/starfield17/porous-frontier): ~$500M legitimate US-to-China data/RL-environment sales, platform distillation telemetry & SEC filings, `LLM-as-a-Judge` perplexity selection, Nvidia compute-diversion isomorphism, and governance limits).
+   Juxtaposing 2026 release dates and verified threat-intelligence disclosures against Study 2 Layer-42 proximity, establishing **two-way unidentifiability** (both false positives and domain-isolated / style-scrubbed false negatives), and summarizing the macro **industry-beta supply-chain evidence** (expanded into our standalone sister monograph [`llm-political-economy`](https://github.com/starfield17/llm-political-economy): ~$500M legitimate US-to-China data/RL-environment sales, platform distillation telemetry & SEC filings, `LLM-as-a-Judge` perplexity selection, Nvidia compute-diversion isomorphism, and governance limits).
 6. **[06 · Margin Notes for Future Travelers: From Osteology to Mechanistic Lineage](docs/en/06_margin_notes_toward_phylogenetics.md)**
    Why biological phylogenetics breaks down on LLMs (horizontal gene transfer, epigenetic wrapper drift, and the identifiability wall), paired with **five falsifiable attack vectors** (`Base × Teacher` open-weight 2×2 calibration, `Lab vs. Era` 2023–2026 longitudinal pull, generational $\Delta$ trajectories, neutral-mutation stability filters, Study 3B interventions) and a verified supply map of **45 zero-API-cost public corpora**.
 
@@ -59,7 +59,7 @@ Each essay tells one arc of the investigation, links forward and back to its sib
 
 ## Technical Reference & Artifacts
 
-- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 Roadmap / TODO](TODO.md) · [Study 3 Public Corpora Catalog](docs/STUDY3_PUBLIC_CORPORA.md) · Sister Supply-Chain Repo: [`porous-frontier`](https://github.com/starfield17/porous-frontier)
+- **Frozen Reports**: [Study 1 Clues & Archive](docs/STUDY1_KAGGLE_CLUES.md) · [Study 2 Statistical Report](docs/STUDY2_REPORT.md) · [Forensic Audit & Schema v2](docs/ASTRA_STUDY2_AUDIT.md) · [Study 3 Roadmap / TODO](TODO.md) · [Study 3 Public Corpora Catalog](docs/STUDY3_PUBLIC_CORPORA.md) · Sister Supply-Chain Repo: [`llm-political-economy`](https://github.com/starfield17/llm-political-economy)
 - **Code & Reproducibility**: [Probe & Analysis Library (`src/osteology`)](src/osteology) · [Pipeline & Figure Scripts (`scripts/`)](scripts) · [Unit Tests (`tests/`)](tests)
 
 ### Quick Reproducibility
