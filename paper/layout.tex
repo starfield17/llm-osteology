@@ -1,0 +1,84 @@
+\usepackage[a4paper,margin=2.4cm,headheight=16pt,headsep=12pt,footskip=29pt]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Linux Libertine O}
+\setsansfont{Inter}
+\setmonofont{Noto Mono}[Scale=0.84,BoldFont={Noto Mono},BoldFeatures={FakeBold=1.5},ItalicFont={Noto Mono},ItalicFeatures={FakeSlant=0.18},BoldItalicFont={Noto Mono},BoldItalicFeatures={FakeBold=1.5,FakeSlant=0.18}]
+\setCJKmainfont{Noto Serif CJK SC}[AutoFakeSlant=0.18]
+\setCJKsansfont{Noto Sans CJK SC}[AutoFakeSlant=0.18]
+\setCJKmonofont{Noto Sans CJK SC}[AutoFakeSlant=0.18]
+\setCJKfamilyfont{kai}{FandolKai-Regular.otf}[AutoFakeBold=1.8]
+\usepackage{amsmath,amssymb,calc,graphicx,colortbl,booktabs,longtable,array,tabularx,ragged2e}
+\usepackage{enumitem,fancyhdr,titlesec,caption,xcolor,microtype}
+\usepackage[most]{tcolorbox}
+\usepackage[backend=biber,style=numeric,sorting=none,giveninits=true,maxbibnames=12]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\usepackage{float,needspace}
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{wash}{HTML}{F6F8FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\hypersetup{colorlinks=true,allcolors=navy,bookmarksopen=true,pdftitle={LLM Osteology},pdfauthor={@starfield17, Gemini 4 Neon, Gemini 4 Hydrogen}}
+\urlstyle{same}
+\newcommand{\runningtitle}{LLM Osteology}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{slate}\runningtitle}
+\fancyhead[R]{\sffamily\footnotesize\color{slate}\nouppercase{\leftmark}}
+\fancyfoot[R]{\sffamily\small\color{navy}\thepage}
+\renewcommand{\headrule}{\color{rulegray}\hrule height 0.4pt width\headwidth}
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\pagestyle{fancy}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[R]{\sffamily\small\color{navy}\thepage}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\chapter}[display]{\sffamily\bfseries\color{navy}}{\large\thechapter}{9pt} {\huge\raggedright}[\vspace{8pt}\color{rulegray}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\Large\bfseries\sffamily\color{navy}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{navy}}{\thesubsection}{0.7em}{}
+\setcounter{tocdepth}{0}
+\setcounter{secnumdepth}{0}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=1800
+\setlist{leftmargin=*,nosep,topsep=4pt,itemsep=3pt}
+\newtcolorbox{essayquote}{breakable,enhanced,boxrule=0pt,frame hidden,borderline west={1.5pt}{0pt}{navy},colback=wash,arc=0pt,outer arc=0pt,left=10pt,right=10pt,top=7pt,bottom=7pt,before skip=8pt,after skip=8pt,fontupper=\quotefont}
+\newcommand{\tightlist}{\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}}
+\newcommand{\pandocbounded}[1]{#1}
+\newcommand{\passthrough}[1]{#1}
+\newcommand{\chapterlink}[2]{\hyperref[#1]{#2}}
+\newcommand{\editionfigure}[3]{\Needspace{0.36\textheight}\begin{figure}[H]\centering\includegraphics[width=0.94\linewidth]{../figures/#1.png}\caption{#2}\label{fig:#1}\end{figure}}
+\captionsetup{font=small,labelfont={bf,color=navy},textfont={color=slate},skip=8pt}
+\setlength{\textfloatsep}{14pt plus 4pt minus 4pt}
+\setlength{\intextsep}{12pt plus 4pt minus 4pt}
+\renewcommand{\topfraction}{.90}
+\renewcommand{\bottomfraction}{.80}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.55}
+\newenvironment{ledger}{\par\begingroup\footnotesize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}\setlength{\LTpre}{5pt}\setlength{\LTpost}{8pt}\setlength{\emergencystretch}{2em}}{\endgroup\par}
+\AtBeginEnvironment{longtable}{\arrayrulecolor{rulegray}}
+\newcommand{\separator}{\par\addvspace{6pt}}
+\newcommand{\cover}[5]{%
+\hypersetup{pageanchor=false}\begin{titlepage}\thispagestyle{empty}
+{\color{navy}\rule{\linewidth}{1.4pt}}\par
+\vspace*{36mm}
+{\sffamily\bfseries\color{navy}\fontsize{36}{42}\selectfont #1\par}
+\vspace{8mm}
+{\Large\color{slate}#2\par}
+\vspace{17mm}
+{\large\sffamily @starfield17\par Gemini 4 Neon\par Gemini 4 Hydrogen\par}
+\vspace{6mm}
+{\color{slate}#3\par\texttt{gpt-6.2-sol} / \texttt{gpt-6.2-astra}\par}
+\vfill
+{\sffamily #4\par}
+\href{https://github.com/starfield17/llm-osteology}{#5}\par
+{\color{rulegray}\rule{\linewidth}{0.6pt}}
+\end{titlepage}\hypersetup{pageanchor=true}}
+
+% Compatibility with longtable 4.24 and the LaTeX page-mark splitter.
+\makeatletter
+\patchcmd\LT@output{\copy\LT@foot\vss}
+  {\copy\LT@foot\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\patchcmd\LT@output{\copy\LT@foot\vss}
+  {\copy\LT@foot\vskip 0pt plus \maxdimen minus \normalbaselineskip}{}{}
+\makeatother

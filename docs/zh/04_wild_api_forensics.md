@@ -93,5 +93,5 @@
 
 ---
 
-> **下一篇：[05 · 2026 时间线对照、诚实的反例，以及骨相学不能证明什么](05_chronology_and_limits.md) →**
+> **下一篇：[05 · 2026 时间线、数据与算力供应链，以及骨相学的双向边界](05_chronology_and_limits.md) →**
 > 完整 Terra 通道、残篇检验与敏感性数字详见 [docs/ASTRA_STUDY2_AUDIT.md](../ASTRA_STUDY2_AUDIT.md) 与 [docs/STUDY2_REPORT.md](../STUDY2_REPORT.md)。

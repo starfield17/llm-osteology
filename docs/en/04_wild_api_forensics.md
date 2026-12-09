@@ -95,5 +95,5 @@ Before someone builds that next experiment, let us look at one more uncomfortabl
 
 ---
 
-> **Continue to [05 · Chronology, Counter-Examples, and Where Osteology Stops](05_chronology_and_limits.md) →**
+> **Continue to [05 · Chronology, Supply-Chain Beta, and the Two-Way Limits of Osteology](05_chronology_and_limits.md) →**
 > Exact numbers for Terra strata, usable-prose recalls, and per-genre shifts are in [docs/ASTRA_STUDY2_AUDIT.md](../ASTRA_STUDY2_AUDIT.md) and [docs/STUDY2_REPORT.md](../STUDY2_REPORT.md).

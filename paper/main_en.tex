@@ -1,0 +1,1865 @@
+\documentclass[11pt,a4paper]{report}
+\input{layout}
+\newcommand{\quotefont}{}
+\begin{document}
+\pagenumbering{roman}
+\cover{LLM Osteology}{Peeling off surface prose to map the syntactic, probabilistic, and cross-lingual skeletons of frontier LLMs.}{Engineering and forensic audit with Codex CLI}{December 2026}{github.com/starfield17/llm-osteology}
+\chapter*{Executive Abstract}\phantomsection\label{abstract}\addcontentsline{toc}{chapter}{Executive Abstract}
+\begin{essayquote}
+This repository did not start as a clean benchmark. It started as a hunch inside a Kaggle blind-authorship playground (\texttt{name-\allowbreak{}that-\allowbreak{}llm}): after training surface text classifiers on 18 frontier models, we kept wondering why \texttt{glm-\allowbreak{}5.3} and \texttt{claude} variants confused each other even when topic vocabulary vanished. So we stripped away content words altogether---first down to bare punctuation and character n-grams, then pure dependency syntax, then token-level surprisal and residuals under frozen 4B reference models.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Room A (Study 1)} preserves the 18-model, 2,699-passage blind competition clues under mixed competition wrappers and dual 4B judges.
+\item
+  \textbf{Room B (Study 2)} rebuilds the experiment from scratch: \textbf{16 frontier models \ensuremath{\times} 150 matched English and Chinese prompts across 4 genres = 4,800 controlled passages}, photographed through a \textbf{single outside-family frozen X-ray (\texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B})} with Gemini authors removed from the lineup.
+\end{itemize}
+
+And along the way, real-world API anomalies kept turning the lab into a live forensics desk: a gateway split inside \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra}, 30 Chinese responses truncated to 1--4 characters by \texttt{glm-\allowbreak{}5.3}\textquotesingle s thinking cap, \texttt{grok-\allowbreak{}4.7}\textquotesingle s Chinese surface collapse rescued at Gemma Layer 42, and two models (\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash} and \texttt{qwen4-\allowbreak{}max}) whose English and Chinese behavioral neighborhoods drift apart even while 14 peers stay locked together.
+\end{essayquote}
+\section*{Key Quantitative Takeaways}
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1400}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Headline Result
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Study 1 four-layer peak (18 models, 2,699 EN) & \textbf{\texttt{0.4857} OOF BA} (\texttt{1.4236} log loss; \texttt{94.48\%} within-island) & \chapterlink{ch:01}{Essay 01} \\
+Study 1 positive control (\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} vs official) & \texttt{1.4330} cosine distance (12th/18; \texttt{1.3\%–2.7\%} routing) & \chapterlink{ch:02}{Essay 02} \\
+Study 2 individual peak (16 models, Gemma \texttt{L21}) & \textbf{\texttt{57.67\%} EN / \texttt{51.67\%} ZH} 16-way BA (\texttt{6.25\%} chance) & \chapterlink{ch:03}{Essay 03} \\
+Study 2 bilingual geometry alignment (\texttt{EN \ensuremath{\leftrightarrow} ZH} at \texttt{L42}) & \textbf{Mantel \texttt{r =\allowbreak{} +0.8452}} (\texttt{p =\allowbreak{} 0.0001}; MDS Stress \texttt{0.075 /\allowbreak{} 0.087}) & \chapterlink{ch:03}{Essay 03} \\
+Zero-shot cross-lingual ID (held-out prompt pairs, \texttt{L21}) & \textbf{\texttt{41.63\%} \texttt{ZH \ensuremath{\rightarrow} EN}}, \textbf{\texttt{36.75\%} \texttt{EN \ensuremath{\rightarrow} ZH}} (unlabeled Z-score) & \chapterlink{ch:03}{Essay 03} \\
+Cross-genre invariance (\texttt{arg \ensuremath{\leftrightarrow} exp} at \texttt{L42}) & \textbf{\texttt{r =\allowbreak{} +0.891} EN / \texttt{+0.924} ZH} (\texttt{48/\allowbreak{}48} Holm-significant) & \chapterlink{ch:03}{Essay 03} \\
+Bilingual outlier (\texttt{qwen4-\allowbreak{}max}) & \texttt{68.5\%} retention, \textbf{row \texttt{r =\allowbreak{} +0.094}} (EN near GLM/Haiku, ZH near Qwen) & \chapterlink{ch:04}{Essay 04} \\
+Room A \ensuremath{\leftrightarrow} Room B six-anchor Mantel bridge & \textbf{\texttt{r =\allowbreak{} +0.154,\allowbreak{} p =\allowbreak{} 0.701}} (720 exact perms; controlled boundary) & \chapterlink{ch:02}{Essay 02} \\
+\end{longtable}
+\end{ledger}
+}
+\tableofcontents
+\chapter*{How a Side Quest Turned Into an Anatomy Lab}\phantomsection\label{intro}\addcontentsline{toc}{chapter}{How a Side Quest Turned Into an Anatomy Lab}
+This repository did not start as a clean benchmark. It started as a hunch inside a Kaggle blind-authorship playground (\texttt{name-\allowbreak{}that-\allowbreak{}llm}): after training surface text classifiers on 18 frontier models, we kept wondering why \texttt{glm-\allowbreak{}5.3} and \texttt{claude} variants confused each other even when topic vocabulary vanished. So we stripped away content words altogether---first down to bare punctuation and character n-grams, then pure dependency syntax, then token-level surprisal and residuals under frozen 4B reference models.
+
+The islands refused to dissolve. Gemini kept locking onto Gemini (\texttt{97.5\%} retention at Stage 3B-1b), GLM kept bleeding into Claude, and \texttt{qwen}, \texttt{kimi}, and \texttt{gpt} crowded onto the third continent.
+
+Then we tried something obvious---and fell straight into a methodological trap. When we generated fresh passages from a hosted \texttt{qwen3.8-\allowbreak{}max} positive control against reconstructed competition topics and fed them into the Study 1 pipeline, our supposed identical twin landed \texttt{1.433} cosine-distance units away, ranking 12th out of 18 official models. Nothing was broken in the classifier; the hidden prompt wrapper, register, and length envelope had silently moved the floor underneath us.
+
+That crash forced us to split the project cleanly into \textbf{two strictly isolated measurement rooms}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Room A (Study 1)} preserves the 18-model, 2,699-passage blind competition clues under mixed competition wrappers and dual 4B judges.
+\item
+  \textbf{Room B (Study 2)} rebuilds the experiment from scratch: \textbf{16 frontier models \ensuremath{\times} 150 matched English and Chinese prompts across 4 genres = 4,800 controlled passages}, photographed through a \textbf{single outside-family frozen X-ray (\texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B})} with Gemini authors removed from the lineup.
+\end{itemize}
+
+And along the way, real-world API anomalies kept turning the lab into a live forensics desk: a gateway split inside \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra}, 30 Chinese responses truncated to 1--4 characters by \texttt{glm-\allowbreak{}5.3}\textquotesingle s thinking cap, \texttt{grok-\allowbreak{}4.7}\textquotesingle s Chinese surface collapse rescued at Gemma Layer 42, and two models (\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash} and \texttt{qwen4-\allowbreak{}max}) whose English and Chinese behavioral neighborhoods drift apart even while 14 peers stay locked together.
+\clearpage\pagenumbering{arabic}
+\chapter{From a Competition Side Quest to Three Continents (and the Gemini Island)}\chaptermark{1 · Origin \& Three Continents}
+\label{ch:01}
+
+\editionfigure{study1_four_layer_evolution}{Four-Layer Representation Evolution in Study 1}{}
+
+\section{1. The Coincidence That Started Everything}
+
+Every clean-looking empirical project has a messy origin story it usually hides in an appendix. Ours happened in the middle of a Kaggle blind-authorship playground (\texttt{name-\allowbreak{}that-\allowbreak{}llm}): \textbf{18 frontier models, 150 prompts, 2,699 single-paragraph English passages}, evaluated strictly with 5-fold \texttt{GroupKFold(prompt\_\allowbreak{}id)} so a classifier could never win by memorizing topic keywords.
+
+We did not set out to build a bilingual geometry lab. At first we only wanted to understand why our surface classifiers kept making the exact same weird mistakes. Whenever a GLM passage missed its true label, it kept falling onto a Claude variant. Conversely, whenever we stripped lexical clues down to bare typography, dependency trees, or token probabilities under frozen open-weight 4B reference models, \texttt{gemini} barely blinked---while \texttt{kimi-\allowbreak{}k3}, \texttt{qwen3.8-\allowbreak{}max}, and \texttt{gpt} kept crowding the same corner.
+
+Once you notice something like that in confusion matrices, a classification leaderboard stops being the point. You stop asking \emph{``can I squeeze 0.3\% more log loss?''} and start asking a much weirder anatomical question:
+
+\begin{essayquote}
+\textbf{If you peel away vocabulary, rhetorical flair, and topic words layer by layer, what skeletal structure actually stays behind---and which models share the same bones?}
+\end{essayquote}
+
+\separator
+
+\section{2. Four Layers of Osteology}
+
+Study 1 marched through four deliberately nested layers of ablation on those same 2,699 passages (random 18-way chance is \texttt{5.56\%}):
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What the classifier sees
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+18-class OOF BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Log loss
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Family BA
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{0b} & Character 3--5 n-grams + punctuation \& typography rates & \texttt{0.3504} & \texttt{1.9429} & \texttt{0.5860} \\
+\textbf{1A} & Lexical-free spaCy POS tags, dependency arcs \& clause rhythm & \texttt{0.2463} & \texttt{2.3646} & \texttt{0.4520} \\
+\textbf{1B} & Frozen \texttt{Qwen3.5-\allowbreak{}4B-\allowbreak{}Base} + \texttt{gemma-\allowbreak{}4-\allowbreak{}E4B} radar \& opportunity residuals (\texttt{152} dims) & \texttt{0.2638} & \texttt{2.4420} & \texttt{0.5053} \\
+\textbf{Stage 2} & Fine-tuned \texttt{ModernBERT-\allowbreak{}large} + \texttt{DeBERTa-\allowbreak{}v3-\allowbreak{}large} blended with Stage 1 logit stack & \texttt{0.4194} & \texttt{1.5747} & \texttt{0.6564} \\
+\textbf{Stage 3A} & Stage 2 stack + full-passage residual head & \texttt{0.4527} & \texttt{1.5017} & \texttt{0.6707} \\
+\textbf{Stage 3B-1b} & Stage 3A-full + all 6 frozen \texttt{Qwen4B} hidden-state views (\textbf{best BA}) & \textbf{\texttt{0.4857}} & \texttt{1.4236} & \textbf{\texttt{0.6971}} \\
+\textbf{Stage 3B-1b (Dual)} & Stage 3A-full + all 12 frozen \texttt{Dual-\allowbreak{}4B} hidden-state views (\textbf{best log loss}) & \texttt{0.4856} & \textbf{\texttt{1.4173}} & --- \\
+\end{longtable}
+\end{ledger}
+}
+
+Three engineering sanity checks on Stage 1B and Stage 3 turned out just as informative as the climb itself:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Opportunity adjustment (\texttt{opp\_\allowbreak{}z}) matters.} Raw punctuation counts lie whenever one model prefers longer paragraphs or different discourse frames. Comparing observed counts against teacher-forced next-token expectations under a frozen 4B model---normalized cleanly via \texttt{z =\allowbreak{} (O - E) /\allowbreak{} sqrt(V + 1e-\allowbreak{}6)}---lifted 1B from \texttt{0.1889} (radar-only) and \texttt{0.2245} (residual-only) to \texttt{0.2638} joint (\texttt{0.5053} family BA), and pushed the within-family GPT-5.6 trio oracle from \texttt{154/\allowbreak{}450} to \texttt{167/\allowbreak{}450}. Even better, our two unrelated 4B observers (\texttt{Qwen3.5-\allowbreak{}4B-\allowbreak{}Base} and \texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B}) showed positive cross-reference correlation across \textbf{all 52 shared candidate forms}, with \texttt{36/\allowbreak{}52} forms hitting \texttt{\ensuremath{\ge} 0.80} on all four Pearson/Spearman residual checks.
+\item
+  \textbf{Frozen X-rays beat fine-tuning an X-ray.} When we trained a \texttt{Qwen4B} LoRA standalone probe in Stage 3B-2 on Fold 0, Epoch 5 reached \texttt{0.4370} BA and \texttt{1.9988} log loss on 540 held-out passages---trailing the frozen full stacks (\texttt{0.4870} and \texttt{0.4907} BA on that same fold) and triggering our preregistered \textbf{Kill} gate. Freezing the observer prevents the probe from overfitting to topical idioms in 120 training prompts.
+\item
+  \textbf{Close cousins split differently at surface vs depth.} \texttt{glm-\allowbreak{}5.3} vs \texttt{claude-\allowbreak{}opus-\allowbreak{}5} sits \texttt{0.5333} apart in 1B centroid geometry yet separates at \texttt{0.864} Stage 2 AUC (\texttt{0.892} at 3B-1b), whereas \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} vs \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} jumps from \texttt{0.670} (Stage 2) to \texttt{0.755} once Dual-4B frozen hidden states enter.
+\end{enumerate}
+
+\editionfigure{study1_18model_centroid_matrix}{18-Model Stylistic Geometry in Frozen 4B Space}{}
+
+\separator
+
+\section{3. Three Continents Refuse to Dissolve}
+
+Look at the 18\ensuremath{\times}18 standardized Stage 1B distance matrix above---built purely from 152 lexical-free probability radar and residual expectations with zero task labels touching the geometry. Nobody sorted those models by corporate press release; we sorted them by the empirical neighborhoods they fell into:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Island 1 · Claude \ensuremath{\times} GLM (7 models)}: \texttt{claude-\allowbreak{}fable-\allowbreak{}5}, \texttt{glm-\allowbreak{}5.3-\allowbreak{}flash}, \texttt{claude-\allowbreak{}opus-\allowbreak{}4-\allowbreak{}8}, \texttt{claude-\allowbreak{}opus-\allowbreak{}4-\allowbreak{}6}, \texttt{claude-\allowbreak{}sonnet-\allowbreak{}5}, \texttt{glm-\allowbreak{}5.3}, \texttt{claude-\allowbreak{}opus-\allowbreak{}5}. Notice the red-starred mutual twin right at the top: \texttt{glm-5.3-flash \ensuremath{\leftrightarrow} claude-fable-5} (\texttt{0.1378} cosine distance---tighter than \texttt{claude-opus-4-8 \ensuremath{\leftrightarrow} claude-opus-4-6} at \texttt{0.1821}). Even \texttt{claude-\allowbreak{}opus-\allowbreak{}5} finds \texttt{glm-\allowbreak{}5.3} (\texttt{0.5333}) as its single nearest centroid across all 17 rivals.
+\item
+  \textbf{Island 2 · Gemini (4 models)}: \texttt{gemini-\allowbreak{}3.1-\allowbreak{}pro-\allowbreak{}preview}, \texttt{gemini-\allowbreak{}3.6-\allowbreak{}flash}, \texttt{gemini-\allowbreak{}3.7-\allowbreak{}flash}, \texttt{gemini-\allowbreak{}3.8-\allowbreak{}flash}.
+\item
+  \textbf{Island 3 · GPT \ensuremath{\times} Kimi \ensuremath{\times} Qwen (7 models)}: \texttt{kimi-\allowbreak{}k3}, \texttt{gpt-\allowbreak{}5.5}, \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra}, \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol}, \texttt{gpt-\allowbreak{}6-\allowbreak{}astra}, \texttt{qwen3.8-\allowbreak{}max}, \texttt{gpt-\allowbreak{}5.6-\allowbreak{}luna}. Here \texttt{kimi-k3 \ensuremath{\leftrightarrow} gpt-5.5} lock into another cross-lab mutual pair at \texttt{0.1522} cosine distance---almost triple closer than \texttt{qwen3.8-\allowbreak{}max} sits to its nearest neighbor \texttt{gpt-\allowbreak{}5.5} (\texttt{0.4223}, while retaining \texttt{56.0\%} Layer 0b recall on its own).
+\end{enumerate}
+
+When Stage 3B-1b makes 18-way out-of-fold predictions across all \texttt{2,\allowbreak{}699} passages, \textbf{\texttt{2,\allowbreak{}550 /\allowbreak{} 2,\allowbreak{}699} (\texttt{94.48\%}) stay inside their true continental boundary}: \texttt{986/\allowbreak{}1,\allowbreak{}049} (\texttt{93.99\%}) in Claude \ensuremath{\times} GLM, \texttt{585/\allowbreak{}600} (\texttt{97.50\%}) in Gemini, and \texttt{979/\allowbreak{}1,\allowbreak{}050} (\texttt{93.24\%}) in GPT \ensuremath{\times} Kimi \ensuremath{\times} Qwen.
+
+\editionfigure{study1_stage3_confusion_atlas}{Stage 3B-1b 18x18 Confusion Atlas}{}
+
+\separator
+
+\section{4. Spotlight · The Gemini Island Phenomenon}
+
+Among all three continents, \textbf{Island 2 is a class of its own}. While Claude \ensuremath{\times} GLM trades cross-lab twins (\texttt{glm-5.3-flash \ensuremath{\leftrightarrow} claude-fable-5}) and GPT \ensuremath{\times} Kimi \ensuremath{\times} Qwen crowds densely together (\texttt{kimi-k3 \ensuremath{\leftrightarrow} gpt-5.5}), Gemini builds an almost impermeable moat---both inward and outward:
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1385}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Routing Metric (600 Gemini / 1,050 Island-3 passages)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 0b
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 1A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 1B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 3A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 3B-1b
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Gemini \ensuremath{\rightarrow} Gemini self-retention} & \texttt{93.33\%} & \texttt{87.50\%} & \textbf{\texttt{83.17\%}} & \texttt{97.67\%} & \textbf{\texttt{98.00\%}} & \texttt{97.50\%} \\
+\textbf{GPT/Kimi/Qwen \ensuremath{\rightarrow} Gemini leakage} & \texttt{4.19\%} & \texttt{7.43\%} & \texttt{7.52\%} & \textbf{\texttt{0.29\%}} & \texttt{0.48\%} & \texttt{0.57\%} \\
+\end{longtable}
+\end{ledger}
+}
+
+Look closely at those numbers:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Even without a single English word (\texttt{1A} pure syntax and \texttt{1B} pure frozen surprisal)}, \texttt{87.50\%} and \texttt{83.17\%} of Gemini passages refuse to cross the ocean.
+\item
+  \textbf{Zero external ambassadors.} Across all four Gemini models in Stage 1B, there are \textbf{\texttt{0/\allowbreak{}4} cross-island \#1 nearest neighbors}. Their closest external peer (\texttt{gemini-\allowbreak{}3.8-\allowbreak{}flash} to \texttt{kimi-\allowbreak{}k3} at \texttt{0.4132}, \texttt{gpt-\allowbreak{}5.5} at \texttt{0.4966}) still sits over \textbf{twice as far} as Flash siblings sit from one another (\texttt{0.1848} between \texttt{3.7-\allowbreak{}flash} and \texttt{3.8-\allowbreak{}flash}), while \texttt{gemini-\allowbreak{}3.1-\allowbreak{}pro-\allowbreak{}preview} doesn\textquotesingle t let any non-Gemini model closer than \texttt{0.6410}.
+\item
+  \textbf{Distinct skeletal ticks.} Why does \texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B} recognize the Gemini Island before touching topic words? On Study 1 opportunity residuals under Gemma, Gemini pulls sharply away on \textbf{period over-usage (\texttt{pooled Cohen\textquotesingle{}s d = +1.26})}, \textbf{lower token density (\texttt{d =\allowbreak{} -\allowbreak{}1.06})}, and \textbf{near-abstinence from em-dashes (\texttt{d =\allowbreak{} -\allowbreak{}0.78})}. Look directly at the raw counts per 1,000 words: the four Gemini models emit \texttt{0.00,\allowbreak{} 0.00,\allowbreak{} 0.11,\allowbreak{} 0.00} em-dashes (\texttt{—}) per 1,000 words---while every member of Claude \ensuremath{\times} GLM sits between \texttt{12.01} and \texttt{14.38}. Yet Gemini isn\textquotesingle t monotone inside its own walls: \texttt{gemini-\allowbreak{}3.1-\allowbreak{}pro-\allowbreak{}preview} reaches \texttt{121/\allowbreak{}150} (\texttt{80.7\%}) exact recall in Stage 3B-1b (\texttt{148/\allowbreak{}150} inside Gemini), whereas \texttt{gemini-\allowbreak{}3.7-\allowbreak{}flash} (\texttt{38.0\%}) and \texttt{gemini-\allowbreak{}3.8-\allowbreak{}flash} (\texttt{48.0\%}) trade confusions tightly (\texttt{0.621} Stage 2 AUC, nudging only to \texttt{0.624} in the strongest \texttt{3A-\allowbreak{}lite + Dual-\allowbreak{}4B} stack).
+\end{itemize}
+
+And notice the methodological consequence this anomaly handed us. We used \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} as one of our frozen 4B judges in Study 1---an open-weight cousin from the same broader Google ecosystem. Could shared pretraining priors or tokenizer calibration sharpen how \texttt{Gemma} perceives \texttt{Gemini}, even though Study 1\textquotesingle s dual-judge agreement checked out on shared forms? When we rebuilt everything for Study 2, \textbf{that question settled our first rule}:
+
+\begin{essayquote}
+\textbf{Because the Gemini Island was so clean---and so close to our probe\textquotesingle s own lineage---we excluded Gemini models from Study 2\textquotesingle s author lineup altogether and elevated \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} as a strictly outside-family neutral X-ray.}
+\end{essayquote}
+
+Before we could photograph 16 new models through that neutral X-ray, however, one more accident stood in our way: our first attempt to bridge Study 1 directly to external hosted APIs crashed head-first into a wall.
+
+\separator
+
+\begin{essayquote}
+Or dive into the full Study 1 data tables in \chapterlink{app:study1}{docs/STUDY1\_\allowbreak{}KAGGLE\_\allowbreak{}CLUES.md}.
+\end{essayquote}
+
+\chapter{The Bridge: Separating Two Measurement Rooms Without Lying About Either}\chaptermark{2 · The Two-Room Bridge}
+\label{ch:02}
+
+\emph{Cross-reference: see Figure~\ref{fig:study2_forensics_controls} in Chapter~4 for the full control plots.}
+
+\section{1. How a Positive Control Wrecked the Easy Shortcut}
+
+Once Study 1 locked in its three islands, the obvious next step felt effortless: pick up new models from hosted APIs, feed them reconstructed versions of Study 1\textquotesingle s 150 prompts, and project them straight onto the Stage 1B / Stage 3 map.
+
+To avoid flying blind, we put a supposed \textbf{identical twin} in the first batch: hosted \textbf{\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902}}, lined up against Study 1\textquotesingle s official \textbf{\texttt{qwen3.8-\allowbreak{}max}}. If the pipeline transferred cleanly across corpora, \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} would walk right back home.
+
+It missed the continent completely.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Distance explosion:} Hosted \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} landed \textbf{\texttt{1.433008} cosine-distance units} away from Kaggle\textquotesingle s official \texttt{qwen3.8-\allowbreak{}max}---its \textbf{12th-nearest} official centroid out of 18.
+\item
+  \textbf{Routing collapse:} On prompt-matched holdouts, it routed to official \texttt{qwen3.8-\allowbreak{}max} \textbf{\texttt{2.7\%} of the time in Layer 0b, \texttt{2.7\%} in Layer 1A, and \texttt{1.3\%} in Layer 1B}.
+\item
+  \textbf{Typography wiped out:} Its semicolon rate plummeted from \textbf{\texttt{4.46} to \texttt{0.47} per 1,000 words}; its colon rate collapsed from \textbf{\texttt{5.08} to \texttt{0.35}}; matched sentence length dropped by \textbf{\texttt{-\allowbreak{}1.518} words/sentence} (\texttt{95\% CI -\allowbreak{}2.426 to -\allowbreak{}0.630}).
+\item
+  \textbf{Batch collapse:} Worse still, when all seven hosted endpoints in that early probe were projected through Study 1\textquotesingle s fitted scaler, \textbf{all seven landed with \texttt{claude-\allowbreak{}opus-\allowbreak{}4-\allowbreak{}6} as their nearest official centroid}.
+\end{itemize}
+
+Why? Reading pairs of passages side by side made the culprit painfully clear. Reconstructed topics recover \emph{what} a competition prompt asked about, not the hidden \textbf{register, length fence, or formatting wrapper} the original benchmark used:
+
+\begin{itemize}
+\tightlist
+\item
+  On \texttt{p001} and \texttt{p008}, Study 1\textquotesingle s hidden competition wrapper elicited lyrical prose, while our clean expository reconstruction elicited encyclopedia prose.
+\item
+  On \texttt{p019}, Study 1\textquotesingle s official response stayed around \texttt{40} words in two sentences (\texttt{44} by the archived regex), whereas our wrapper gave \texttt{114} words (\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash}) and \texttt{119} (\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902}).
+\end{itemize}
+
+Topic matching controls \emph{subject matter}. It leaves wrapper instructions, decoding defaults, and endpoint snapshots completely confounded with corpus. Pooling classifiers or comparing raw feature coordinates across unaligned corpora does not measure model identity---it measures which room a text came from.
+
+\separator
+
+\section{2. Two Separate Scoring Regimes: Room A vs. Room B}
+
+That positive-control crash left us only one honest architectural decision: \textbf{never mix Study 1 and Study 2 inside the same classifier or feature scaler.} Instead, build two self-contained rooms and connect them solely through explicit geometry across shared anchors.
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dimension
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Room A · Study 1 (\texttt{name-\allowbreak{}that-\allowbreak{}llm})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Room B · Study 2 (\texttt{llm-\allowbreak{}osteology})
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Cohort} & 18 frontier LLMs (incl. 4 Gemini, 5 Claude) & \textbf{16 frontier LLMs} (Gemini authors excluded) \\
+\textbf{Corpus \& genres} & 2,699 English single-paragraph passages, hidden mixed wrappers & \textbf{4,800 bilingual passages} (\texttt{150} matched \texttt{EN + ZH} across \texttt{60 exp /\allowbreak{} 30 lit /\allowbreak{} 30 arg /\allowbreak{} 30 nar}) \\
+\textbf{Reference X-ray} & \textbf{Dual judges}: \texttt{Qwen3.5-\allowbreak{}4B-\allowbreak{}Base} + \texttt{gemma-\allowbreak{}4-\allowbreak{}E4B} & \textbf{Single outside-family judge}: frozen \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} only (\texttt{rev 11b8250ef}) \\
+\textbf{Candidate wordlist hygiene} & Includes EDA-tuned Kaggle forms (\texttt{" only"}, \texttt{" itself"}, \texttt{" —"}) & Audited connectives \& punctuation (\texttt{KAGGLE\_\allowbreak{}ABLATION\_\allowbreak{}EXCLUDED} quarantined) + \texttt{43 EN /\allowbreak{} 26 ZH} exact reversible single tokens \\
+\textbf{Hidden-state probe} & Mid + last layers + Stage 3B-1b stacks \& ModernBERT/DeBERTa & \textbf{7 synced FP16 views} (\texttt{L10/\allowbreak{}21/\allowbreak{}31/\allowbreak{}42} means + \texttt{L21/\allowbreak{}42} high-surprisal + \texttt{L21} low-surprisal) from one clean forward pass \\
+\textbf{Centering \& geometry} & Global standardization over 152 features; \texttt{1 - cos} & \textbf{Prompt-centered} (\texttt{model - cross-\allowbreak{}model prompt mean}) before equal-genre averaging; study-local CV fitting only \\
+\textbf{Judge-family neutrality} & Google (\texttt{Gemini}) evaluated partly by Google (\texttt{Gemma}) & Zero family overlap between 16 evaluated models and frozen judge \\
+\end{longtable}
+\end{ledger}
+}
+
+Look closely at three design rules inside Room B that eliminate subtle shortcuts:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Quarantining Study 1 EDA artifacts.} Three forms that turned out curiously diagnostic on Study 1\textquotesingle s English prose---\texttt{" only"}, \texttt{" itself"}, and \texttt{" —"}---were isolated in \texttt{KAGGLE\_\allowbreak{}ABLATION\_\allowbreak{}EXCLUDED} in \href{https://github.com/starfield17/llm-osteology/blob/main/src/osteology/gemma_probe.py}{\texttt{src/osteology/gemma\_\allowbreak{}probe.py}} rather than baked into Study 2\textquotesingle s main probe as secret Kaggle overfitting.
+\item
+  \textbf{Same-prompt centering (\texttt{model - cross\_\allowbreak{}model\_\allowbreak{}prompt\_\allowbreak{}mean}).} Even under identical wrappers, argumentative essays naturally invite more colons and different sentence variance than short narratives. Subtracting each prompt\textquotesingle s cross-model mean before taking equal-weighted \texttt{(1/\allowbreak{}4 each genre)} averages turns every centroid coordinate into a pure \emph{relative deviation on the exact same question}, rather than raw genre prevalence.
+\item
+  \textbf{One neutral outside-family judge.} Dropping Gemini from the 16-author panel guarantees that \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} never scores its own direct family (\chapterlink{ch:01}{Essay 01}).
+\end{enumerate}
+
+\separator
+
+\section{3. The 50-Topic Pilot: Proving Relative Geometry Transfers Inside a Clean Protocol}
+
+Before committing compute to 4,800 bilingual samples across four genres, we needed an intermediate bridge: if raw Study 1 coordinates failed on external APIs, could \textbf{relative pairwise geometry} built strictly inside a single clean protocol survive \emph{across languages} and \emph{across unrelated judges}?
+
+We ran an \textbf{expository bilingual pilot}: 50 paired English and Chinese topics (\texttt{seed\_\allowbreak{}expository\_\allowbreak{}prompts.json} \ensuremath{\rightarrow} \texttt{pilot\_\allowbreak{}expository\_\allowbreak{}\{en,zh\}.jsonl}) sampled independently across 7 hosted endpoints. Under prompt-centered last-layer hidden states:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Qwen judge (\texttt{EN \ensuremath{\leftrightarrow} ZH}):} Pearson Mantel \texttt{r =\allowbreak{} +0.672} (Holm-adjusted \texttt{p =\allowbreak{} 0.01627} over \texttt{5,\allowbreak{}040} exact model permutations).
+\item
+  \textbf{Gemma judge (\texttt{EN \ensuremath{\leftrightarrow} ZH}):} Pearson Mantel \textbf{\texttt{r =\allowbreak{} +0.841}} (Holm-adjusted \texttt{p =\allowbreak{} 0.00635} over \texttt{5,\allowbreak{}040} exact permutations).
+\item
+  \texttt{qwen3.8-\allowbreak{}27b} and \texttt{qwen3.8-\allowbreak{}flash} stayed the closest pair in both languages under both independent judges.
+\end{itemize}
+
+Notice the exact twist this stepping stone gave us: \textbf{absolute positions across unaligned corpora lie, whereas pairwise geometry within a single controlled corpus transfers tightly even across English and Chinese.} Those 50 expository topics later seeded prompts \texttt{p001–p050} of Study 2\textquotesingle s 150-prompt panel (audited explicitly via the \texttt{fresh\_\allowbreak{}only} \texttt{90 EN /\allowbreak{} 100 ZH} sensitivity mask in \chapterlink{ch:04}{Essay 04}).
+
+\separator
+
+\section{4. Building the Formal Anchor Bridge (Room A \ensuremath{\leftrightarrow} Room B)}
+
+With Room A and Room B cleanly built, only \textbf{one sanctioned channel} links the two spaces in \href{https://github.com/starfield17/llm-osteology/blob/main/src/osteology/analysis.py}{\texttt{src/\allowbreak{}osteology/\allowbreak{}analysis.py}}: a scale-free, two-sided Pearson Mantel correlation over the upper-triangle pairwise distances of \textbf{shared anchor models}, judged against \textbf{all exact whole-model permutations}.
+
+\subsection{The Six Shared Anchors}
+
+Six models sit in both Study 1 (Room A) and Study 2 (Room B):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{qwen3.8-\allowbreak{}max} (mapped bijectively to \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} in Room B via \texttt{aliases=\allowbreak{}\{"qwen3.8-max-0902":\allowbreak{} "qwen3.8-max"\}})
+\item
+  \texttt{kimi-\allowbreak{}k3}
+\item
+  \texttt{glm-\allowbreak{}5.3}
+\item
+  \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol}
+\item
+  \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra}
+\item
+  \texttt{gpt-\allowbreak{}6-\allowbreak{}astra} \emph{(explicitly sampled into Study 2 so the bridge uses 6 anchors \ensuremath{\rightarrow} \texttt{6! =\allowbreak{} 720} exact permutations instead of 5 anchors \ensuremath{\rightarrow} \texttt{120})}
+\end{enumerate}
+
+During our forensic code audit (\chapterlink{app:forensics}{docs/ASTRA\_\allowbreak{}STUDY2\_\allowbreak{}AUDIT.md}), we caught and fixed a silent fallback bug in \texttt{shared\_\allowbreak{}anchor\_\allowbreak{}mantel} that could quietly drop \texttt{qwen3.8-\allowbreak{}max} and fall back to 5 anchors when its Study 2 alias didn\textquotesingle t match verbatim; the final code asserts \texttt{required\_\allowbreak{}anchors=6} and verifies \texttt{720} exact permutations. Notice also how cleanly this test handles Study 1\textquotesingle s archive: the sole input entering from Room A is the frozen 6\ensuremath{\times}6 slice of \texttt{data/study1\_\allowbreak{}aggregate.json} (\texttt{data/study1\_\allowbreak{}aggregate.json} \ensuremath{\rightarrow} \texttt{stage1b.cosine\_\allowbreak{}distances}). Zero classifiers, zero feature scalers, zero raw passages cross the border.
+
+\subsection{What Happened on the Bridge? An Honest Null Result}
+
+Look at the right panel of \chapterlink{fig:study2_forensics_controls}{\texttt{study2\_\allowbreak{}forensics\_\allowbreak{}controls.png}} above---and compare the two sides side by side:
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Bridge Comparison (Exact Permutations)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mantel \texttt{r}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Exact two-sided \texttt{p}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Perms
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it compares
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Within-Study Benchmark · Study 2 \texttt{arg \ensuremath{\leftrightarrow} exp} (\texttt{EN L42})} & \textbf{\texttt{+0.891}} & \texttt{0.0006} & \texttt{1,\allowbreak{}000}+ & Same protocol, different English genres \\
+\textbf{Within-Study Benchmark · Study 2 \texttt{arg \ensuremath{\leftrightarrow} exp} (\texttt{ZH L42})} & \textbf{\texttt{+0.924}} & \texttt{0.0006} & \texttt{1,\allowbreak{}000}+ & Same protocol, different Chinese genres \\
+\textbf{Within-Study Benchmark · Study 2 \texttt{EN \ensuremath{\leftrightarrow} ZH} (\texttt{L42})} & \textbf{\texttt{+0.845}} & \texttt{0.0001} & \texttt{10,\allowbreak{}000} & Same protocol, different languages \\
+\textbf{Room A \ensuremath{\leftrightarrow} Room B · EN 1B full 150} & \textbf{\texttt{+0.154}} & \texttt{0.701} & \texttt{720} & Kaggle mixed-wrapper 18-model Dual-4B 1B vs Study 2 Gemma 1B \\
+Room A \ensuremath{\leftrightarrow} Room B · EN 1B bare Terra (\texttt{91} prompts) & \texttt{+0.158} & \texttt{0.694} & \texttt{720} & Excludes high-token Terra rows (\texttt{\ensuremath{\Delta}r = +0.004}) \\
+Room A \ensuremath{\leftrightarrow} Room B · EN 1B 1,000-draw bare-size control & \texttt{+0.156} mean & \texttt{{[}0.101, 0.216{]}} 95\% & \texttt{720} & Random \texttt{91}-prompt draws show the shift is null \\
+Room A \ensuremath{\leftrightarrow} Room B · EN 1B expository (\texttt{60} prompts) & \texttt{+0.126} & \texttt{0.608} & \texttt{720} & Matches expository-only register (\texttt{\ensuremath{\Delta}r = -0.028}) \\
+Room A \ensuremath{\leftrightarrow} Room B · EN \texttt{mean\_\allowbreak{}l42} full & \texttt{+0.103} & \texttt{0.769} & \texttt{720} & Room A 1B vs Room B Gemma Layer 42 \\
+Room A \ensuremath{\leftrightarrow} Room B · 5 anchors (\texttt{qwen} proxy omitted) & \texttt{+0.158} & \texttt{0.850} & \texttt{120} & Confirms \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} alone did not sink the bridge \\
+Room A \ensuremath{\leftrightarrow} Room B · ZH 1B full / ZH \texttt{mean\_\allowbreak{}l42} & \texttt{+0.175} / \texttt{+0.078} & \texttt{0.746} / \texttt{0.867} & \texttt{720} & Cross-corpus + cross-language baseline \\
+\end{longtable}
+\end{ledger}
+}
+
+Across every single sensitivity slice---removing Terra\textquotesingle s injected gateway prompts, matching expository genre alone, dropping the \texttt{qwen3.8-\allowbreak{}max} proxy, swapping 1B for Layer 42, or comparing against Chinese---\textbf{the Room A \ensuremath{\leftrightarrow} Room B six-anchor correlation sits dead flat around \texttt{r =\allowbreak{} +0.08} to \texttt{+0.18} (\texttt{p \textgreater{} 0.60})}.
+
+\separator
+
+\section{5. Why That Null Result Is One of Our Best Findings}
+
+It is tempting in a research writeup to wish every correlation came out \texttt{+0.80}. Here, \textbf{the contrast between \texttt{+0.154} (across Room A \ensuremath{\leftrightarrow} Room B) and \texttt{+0.845 /\allowbreak{} +0.924} (inside Study 2) is the exact mathematical proof of our thesis.}
+
+Think about what changes when you walk from Room A across the hallway into Room B:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Wrapper, register, and length regimes differ completely} (mixed Kaggle wrappers vs uniform academic/creative wrappers---already strong enough to knock \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} \texttt{1.433} units off-course).
+\item
+  \textbf{Room A computes Stage 1B over 152 features dominated by Dual-4B (\texttt{Qwen + Gemma}) radar + opportunity z-scores}, including 3 Kaggle-tuned punctuation/connective forms (\texttt{" only"}, \texttt{" itself"}, \texttt{" —"}), centered at the global 18-model mean; \textbf{Room B builds Gemma-only 1B over audited non-Kaggle forms}, centered prompt-by-prompt across 16 models.
+\item
+  \textbf{Host endpoints drift and split in the wild:} Even the same model label does not guarantee identical serving configuration months later (\texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} alone carries \textasciitilde40\% \textasciitilde4.4k-token gateway context in Study 2, and \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} is an explicit proxy snapshot).
+\end{enumerate}
+
+Instead of quietly dropping Room A \ensuremath{\leftrightarrow} Room B from the paper or stretching Study 1\textquotesingle s classifier onto Study 2 with duct tape, holding up both halves side by side draws a razor-sharp epistemic line:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Inside a single controlled sampling protocol}, model geometry is extraordinarily invariant---holding across genres (\texttt{+0.891 /\allowbreak{} +0.924}) and even across unrelated writing systems (\texttt{+0.845}).
+\item
+  \textbf{Across different prompt wrappers, feature scalers, and uncontrolled historical snapshots}, small 6-anchor Euclidean/cosine comparisons break down cleanly (\texttt{r =\allowbreak{} +0.154,\allowbreak{} p =\allowbreak{} 0.701}).
+\end{itemize}
+
+With the two rooms cleanly fenced and the boundary marked in ink, we are ready to step inside \textbf{Room B}---and look at what \texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B} actually saw inside those 4,800 English and Chinese passages.
+
+\separator
+
+\begin{essayquote}
+Full anchor breakdown and 1,000-draw control intervals live in \chapterlink{app:study2}{docs/STUDY2\_\allowbreak{}REPORT.md} and \href{https://github.com/starfield17/llm-osteology/blob/main/src/osteology/analysis.py}{\texttt{src/\allowbreak{}osteology/\allowbreak{}analysis.py}}.
+\end{essayquote}
+
+\chapter{Depth Dissociation \& The Bilingual Skeleton}\chaptermark{3 · Depth Dissociation \& Bilingual Skeleton}
+\label{ch:03}
+
+\editionfigure{study2_en_atlas}{Study 2 English L42 Stylistic Atlas}{}
+
+\section{1. Stepping Into Room B: 4,800 Bilingual Passages Through One Neutral Lens}
+
+Once \chapterlink{ch:02}{the bridge audit} drew a clear fence around Study 1, we rebuilt the experiment on clean ground: \textbf{16 frontier LLMs \ensuremath{\times} 150 matched English and Chinese prompts} (\texttt{60 expository + 30 literary + 30 argumentative + 30 narrative}) = \textbf{4,800 single-paragraph passages} (\texttt{2,\allowbreak{}400 EN + 2,\allowbreak{}400 ZH}). No Gemini author models participated. Every passage went through a single frozen forward pass of \textbf{\texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B}} (\texttt{revision: 11b8250ef59e\allowbreak{}b3ebc5dae7b2\allowbreak{}1144d7b84f2c06dd}), extracting 7 FP16 hidden views (\texttt{mean} at depths \texttt{10,\allowbreak{} 21,\allowbreak{} 31,\allowbreak{} 42}, top-25\% high-surprisal at \texttt{21,\allowbreak{} 42}, and bottom-25\% low-surprisal at \texttt{21}), 24 probability radar/trajectory scalars, and reversible single-token opportunity residuals (\texttt{43/\allowbreak{}43} English forms and \texttt{26/\allowbreak{}26} Chinese forms retained after tokenization validation).
+
+If surface prose were just language-specific varnish---different punctuation habits in Chinese, different clause packaging in English---a 16-model map built independently in English should bear only weak resemblance to one built in Chinese. Instead, look at the two atlases in this essay: the English atlas at Layer 42 (\texttt{Stress-\allowbreak{}1 =\allowbreak{} 0.075}) and its Chinese counterpart orthogonally aligned via Procrustes (\texttt{Stress-\allowbreak{}1 =\allowbreak{} 0.087}). Almost the entire continent structure holds across writing systems.
+
+\editionfigure{study2_zh_atlas}{Study 2 Chinese L42 Stylistic Atlas}{}
+
+\separator
+
+\section{2. The Depth Dissociation: Identification Peaks Early, Geometry Aligns Late}
+
+Inside Gemma-4-E4B\textquotesingle s 42 transformer blocks, \textbf{individual separability} and \textbf{cross-lingual geometry conservation} pull in opposite directions past the middle layers:
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layer / Probe
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+EN 16-way OOF BA (eq-genre)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+ZH 16-way OOF BA (eq-genre)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{EN \ensuremath{\leftrightarrow} ZH} Geometry \texttt{Mantel r}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Exact \texttt{p}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Length-only baseline} & \texttt{11.46\%} (\texttt{11.74\%}) & \texttt{9.12\%} (\texttt{9.09\%}) & --- & --- \\
+\textbf{0b} · Char TF--IDF + typography & \texttt{46.67\%} (\texttt{49.45\%}) & \texttt{35.50\%} (\texttt{36.56\%}) & \texttt{+0.4627} & \texttt{0.0007} \\
+\textbf{1A} · Lexical-free syntax \& rhythm & \texttt{22.08\%} (\texttt{23.05\%}) & \texttt{21.17\%} (\texttt{21.09\%}) & \texttt{+0.4438} & \texttt{0.0021} \\
+\textbf{1B} · Radar + reversible \texttt{opp\_\allowbreak{}z} & \texttt{34.17\%} (\texttt{36.09\%}) & \texttt{35.96\%} (\texttt{36.56\%}) & \texttt{+0.6447} & \texttt{0.0003} \\
+\textbf{1B extended} · Radar + trajectory + \texttt{opp\_\allowbreak{}z} & \texttt{37.92\%} (\texttt{40.42\%}) & \texttt{37.17\%} (\texttt{37.99\%}) & --- & --- \\
+\textbf{Gemma Layer 10} (\texttt{mean\_\allowbreak{}l10}) & \texttt{53.29\%} (\texttt{56.69\%}) & \texttt{49.88\%} (\texttt{51.64\%}) & \texttt{+0.7464} & \texttt{0.0001} \\
+\textbf{Gemma Layer 21} (\texttt{mean\_\allowbreak{}l21}, \textbf{ID peak}) & \textbf{\texttt{57.67\%} (\texttt{61.28\%})} & \textbf{\texttt{51.67\%} (\texttt{53.54\%})} & \texttt{+0.7598} & \texttt{0.0001} \\
+\textbf{Gemma Layer 31} (\texttt{mean\_\allowbreak{}l31}) & \texttt{43.62\%} (\texttt{47.21\%}) & \texttt{38.71\%} (\texttt{40.47\%}) & \texttt{+0.8336} & \texttt{0.0001} \\
+\textbf{Gemma Layer 42} (\texttt{mean\_\allowbreak{}l42}, \textbf{geo peak}) & \texttt{42.63\%} (\texttt{45.99\%}) & \texttt{38.00\%} (\texttt{39.74\%}) & \textbf{\texttt{+0.8452}} & \texttt{0.0001} \\
+\end{longtable}
+\end{ledger}
+}
+
+\emph{Chance balanced accuracy across 16 models is \texttt{6.25\%}. Two additional checks confirm the signal is not hidden length leakage: residualizing features against passage length barely scratches \texttt{L42} in English---in fact \texttt{L42} rises slightly to \textbf{\texttt{43.50\%}} (\texttt{54.17\%} narrative / \texttt{52.50\%} literary) and holds \texttt{35.38\%} in Chinese---and the mid-layer surprise slice (\texttt{high\_\allowbreak{}l21}) alone hits \texttt{50.67\%} EN / \texttt{45.96\%} ZH versus \texttt{40.29\%} / \texttt{36.29\%} at \texttt{high\_\allowbreak{}l42}.}
+
+\editionfigure{study2_depth_and_transfer}{Depth Dissociation and Cross-Lingual Transfer}{}
+
+Why does the probe behave this way as depth increases?
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Middle layers (\texttt{L10–L21}) catch concrete stylistic tells.} At Layer 21, Gemma still preserves fine lexical-syntactic idiosyncrasies that separate close siblings---for example pushing \texttt{gpt-\allowbreak{}6.2-\allowbreak{}sol} to \texttt{90.0\%} EN / \texttt{92.7\%} ZH recall and holding strong head-to-head margins across most pairs.
+\item
+  \textbf{Upper layers (\texttt{L31–L42}) strip language-surface scaffolding and expose a shared conceptual/relational skeleton.} While raw 16-way recall softens by \textasciitilde14 percentage points from \texttt{L21} to \texttt{L42}, the prompt-centered 16\ensuremath{\times}16 cosine distance matrix locks English and Chinese closer together at every single jump: \texttt{0.463 \ensuremath{\rightarrow} 0.444 \ensuremath{\rightarrow} 0.645 \ensuremath{\rightarrow} 0.746 \ensuremath{\rightarrow} 0.760 \ensuremath{\rightarrow} 0.834 \ensuremath{\rightarrow} 0.845}. By Layer 42, English and Chinese distance matrices correlate at \textbf{\texttt{Mantel r =\allowbreak{} +0.8452} (\texttt{p =\allowbreak{} 0.0001})}.
+\end{enumerate}
+
+\separator
+
+\section{3. Zero-Shot Cross-Lingual Model Identification}
+
+If deep hidden states map models into a shared bilingual geometry, can a linear probe trained \textbf{exclusively on English essays} identify which LLM wrote a \textbf{held-out Chinese passage} on a \textbf{prompt the classifier never saw}---or vice versa?
+
+We evaluated two strictly non-leaking transfer regimes across the same \texttt{GroupKFold(prompt\_\allowbreak{}id)} splits:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Strict Source-Only:} Fit scaler and classifier on source-language training prompts; apply verbatim to held-out target-language prompts with zero target statistics.
+\item
+  \textbf{Unlabeled Target Z-Score:} Standardize target features using mean/variance computed solely from an \emph{independent unlabeled target fold (\texttt{k+1 mod 5})}---no target labels ever touch the pipeline (plus a \texttt{transductive} reference using the target test fold\textquotesingle s own unlabeled distribution).
+\end{itemize}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0900}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Direction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Strict Source-Only BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Matched Strict BA*
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unlabeled Target Z-Score BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unlabeled CORAL BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Transductive Z-Score BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Perm \texttt{p}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{EN \ensuremath{\rightarrow} ZH} & \texttt{mean\_\allowbreak{}l10} & \texttt{19.62\%} & \texttt{21.25\%} & \texttt{33.00\%} & \texttt{27.79\%} & \texttt{35.79\%} & \texttt{0.0001} \\
+\textbf{\texttt{EN \ensuremath{\rightarrow} ZH}} & \textbf{\texttt{mean\_\allowbreak{}l21}} & \textbf{\texttt{22.17\%}} & \texttt{20.71\%} & \textbf{\texttt{36.75\%}} & \texttt{32.00\%} & \textbf{\texttt{39.54\%}} & \texttt{0.0001} \\
+\texttt{EN \ensuremath{\rightarrow} ZH} & \texttt{mean\_\allowbreak{}l42} & \texttt{9.92\%} & \texttt{9.54\%} & \texttt{20.67\%} & \texttt{16.04\%} & \texttt{20.25\%} & \texttt{0.0001} \\
+\texttt{ZH \ensuremath{\rightarrow} EN} & \texttt{mean\_\allowbreak{}l10} & \textbf{\texttt{26.71\%}} & \texttt{26.38\%} & \texttt{36.46\%} & \texttt{26.87\%} & \texttt{38.00\%} & \texttt{0.0001} \\
+\textbf{\texttt{ZH \ensuremath{\rightarrow} EN}} & \textbf{\texttt{mean\_\allowbreak{}l21}} & \texttt{22.21\%} & \texttt{23.13\%} & \textbf{\texttt{41.63\%}} & \texttt{29.92\%} & \textbf{\texttt{44.12\%}} & \texttt{0.0001} \\
+\texttt{ZH \ensuremath{\rightarrow} EN} & \texttt{mean\_\allowbreak{}l42} & \texttt{7.29\%} & \texttt{8.08\%} & \texttt{20.12\%} & \texttt{15.58\%} & \texttt{21.04\%} & \texttt{0.0001} \\
+Both & \texttt{radar} (24d) & \texttt{6.29\%} / \texttt{9.00\%} & \texttt{6.25\%} / \texttt{9.04\%} & \texttt{13.46\%} / \texttt{12.54\%} & \texttt{15.04\%} / \texttt{14.00\%} & \texttt{13.54\%} / \texttt{12.71\%} & \texttt{.0001–.338} \\
+\end{longtable}
+\end{ledger}
+}
+
+\emph{*Matched strict re-evaluates strict transfer on the exact fold subset calibration used in the unlabeled adaptation comparison.}
+
+Notice two striking patterns:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Zero-shot cross-lingual accuracy hits \texttt{6.7\ensuremath{\times}} random chance.} With only an unlabeled target-language standardization offset to subtract baseline English-vs-Chinese activation shifts, a \texttt{mean\_\allowbreak{}l21} probe trained purely on Chinese predicts the exact English author on \textbf{\texttt{41.63\%}} of held-out passages (\texttt{44.12\%} transductive), and \texttt{EN \ensuremath{\rightarrow} ZH} hits \textbf{\texttt{36.75\%}} (\texttt{p =\allowbreak{} 0.0001}). Even \emph{strict} source-only probes with zero target-language calibration hit \texttt{26.71\%} (\texttt{ZH \ensuremath{\rightarrow} EN}, \texttt{L10}) and \texttt{22.17\%} (\texttt{EN \ensuremath{\rightarrow} ZH}, \texttt{L21}).
+\item
+  \textbf{Wait---why does \texttt{L21} beat \texttt{L42} in zero-shot linear transfer while \texttt{L42} wins bilingual Mantel correlation?} Because exact classification needs \emph{class-discriminative axes}, whereas Mantel compares \emph{relative pairwise geometry across all 16 centroids}. In Layer 42, closely tuned model families share an almost language-invariant constellation (\texttt{r =\allowbreak{} +0.845}), which means individual points within tight neighborhoods (say \texttt{qwen3.8-\allowbreak{}27b} vs \texttt{qwen3.8-\allowbreak{}flash} at \texttt{0.010–0.020}) become harder for a cross-lingual hyperplane to slice apart than at \texttt{L21}.
+\end{enumerate}
+
+\separator
+
+\section{4. Across Four Genres Without Flinching}
+
+One classic counter-argument to stylometry is \emph{``what if you\textquotesingle re only catching argumentative connectives or story clichés?''} Study 2 spans four contrasting writing modes: encyclopedic exposition (\texttt{60}), creative literary prose (\texttt{30}), formal argumentation (\texttt{30}), and narrative storytelling (\texttt{30}).
+
+Across every probe (\texttt{0b}, \texttt{1A}, \texttt{1B}, \texttt{3B\_\allowbreak{}mean\_\allowbreak{}l42}), \textbf{all 6 genre pairs \ensuremath{\times} 2 languages = 48/48 pairwise Mantel tests stay Holm-significant} (\texttt{Holm p =\allowbreak{} 0.0006–0.0040}). In \texttt{L42}:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{argumentative \ensuremath{\leftrightarrow} expository} correlates at \textbf{\texttt{r =\allowbreak{} +0.891} in English} and \textbf{\texttt{r =\allowbreak{} +0.924} in Chinese} (\texttt{Holm p =\allowbreak{} 0.0006}).
+\item
+  \texttt{literary \ensuremath{\leftrightarrow} narrative} correlates at \textbf{\texttt{r =\allowbreak{} +0.876} in English} and \textbf{\texttt{r =\allowbreak{} +0.776} in Chinese}.
+\item
+  Even across unrelated registers (\texttt{argumentative \ensuremath{\leftrightarrow} narrative}), English preserves \textbf{\texttt{r =\allowbreak{} +0.724}} (\texttt{0.444} in Chinese, \texttt{Holm p =\allowbreak{} 0.0026}).
+\end{itemize}
+
+Training on three genres and testing \textbf{Leave-One-Genre-Out (LOGO)} on the fourth completely unseen genre confirms direct classifier transfer as well: equal-genre balanced accuracy hits \textbf{\texttt{37.08\%} (\texttt{0b}) / \texttt{30.49\%} (\texttt{L42}) in English} and \textbf{\texttt{30.05\%} (\texttt{0b}) / \texttt{28.31\%} (\texttt{1B}) / \texttt{26.20\%} (\texttt{L42}) in Chinese}---nearly \texttt{5\ensuremath{\times}–6\ensuremath{\times}} chance despite zero training passages from the held-out genre.
+
+What happens, however, when you take that pristine skeleton out into the messy world of real commercial endpoints? That is where the detective work gets interesting.
+
+\separator
+
+\begin{essayquote}
+Complete genre, LOGO, and transfer tables are archived in \chapterlink{app:study2}{docs/STUDY2\_\allowbreak{}REPORT.md}.
+\end{essayquote}
+
+\chapter{Forensics in the Wild: Split Gateways, Surface Collapse, and Bilingual Drift}\chaptermark{4 · Forensics in the Wild}
+\label{ch:04}
+
+\editionfigure{study2_forensics_controls}{Study 2 Forensics Controls and Endpoint Sensitivity}{}
+
+\section{1. When Live APIs Misbehave, Take Notes}
+
+In clean benchmark diagrams, every model name stands for one static weight checkpoint under one crisp prompt wrapper. In real hosted APIs, things are far weirder---and ignoring those quirks turns empirical forensics into superstition. During \chapterlink{app:forensics}{our pre-extraction audit}, every anomalous token count, length collapse, and silent gateway split was preserved alongside a matched sensitivity slice so we could measure what \emph{changes} and what \emph{survives}.
+
+Four field anomalies stood out across the 4,800 passages.
+
+\separator
+
+\section{\texorpdfstring{2. Case 1 · \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra}: A Natural Gateway-Perturbation Experiment}{2. Case 1 · gpt-5.6-terra: A Natural Gateway-Perturbation Experiment}}
+
+Looking at telemetry fields (\texttt{prompt\_\allowbreak{}tokens}), \textbf{\texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} quietly split into two non-overlapping strata under the exact same returned model ID}:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{lo} (``bare'' proxy, \texttt{\ensuremath{\le} 200} prompt tokens):} \texttt{91 EN} rows (\texttt{41–64} tokens) and \texttt{87 ZH} rows (\texttt{51–91} tokens) --- \textasciitilde60\% of calls.
+\item
+  \textbf{\texttt{hi} (hidden upstream context, \texttt{\textgreater{} 4,400} prompt tokens):} \texttt{59 EN} rows (\texttt{4,\allowbreak{}422–4,\allowbreak{}445} tokens) and \texttt{63 ZH} rows (\texttt{4,\allowbreak{}432–4,\allowbreak{}467} tokens) --- \textasciitilde40\% of calls.
+\end{itemize}
+
+Even without looking at API metadata, a text-only 5-fold character TF--IDF classifier predicts which channel produced an English \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} passage at \textbf{\texttt{0.722} OOF AUC} (\texttt{p =\allowbreak{} 0.001}; \texttt{0.502} in ZH). Inside English \texttt{hi}, comma rate plunges by \textbf{\texttt{-\allowbreak{}22.12} per 1,000 words}, semicolons tick up \texttt{+1.81}, and em-dashes drop \texttt{-\allowbreak{}1.88}.
+
+Instead of hiding or deleting \texttt{hi}, treat \texttt{Terra} as a natural perturbation probe inside \chapterlink{fig:study2_forensics_controls}{\texttt{study2\_\allowbreak{}forensics\_\allowbreak{}controls.png}} (left panel):
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Probe Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+EN \texttt{hi/\allowbreak{}lo} AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+ZH \texttt{hi/\allowbreak{}lo} AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Terra \ensuremath{\leftrightarrow} Sol} (Full 150)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Terra \ensuremath{\leftrightarrow} Sol} (Bare 91/87)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+1,000-Draw Control Mean
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{0b} · Char + Typo & \texttt{.787} & \texttt{.813} & \texttt{0.197 EN /\allowbreak{} 0.138 ZH} & \textbf{\texttt{0.096 EN /\allowbreak{} 0.097 ZH}} & \texttt{0.216 EN /\allowbreak{} 0.147 ZH} \\
+\textbf{1A} · Pure Syntax & \texttt{.593} & \texttt{.738} & \texttt{0.286 EN /\allowbreak{} 0.390 ZH} & \texttt{0.191 EN /\allowbreak{} 0.243 ZH} & \texttt{0.345 EN /\allowbreak{} 0.368 ZH} \\
+\textbf{1B} · Radar + \texttt{opp\_\allowbreak{}z} & \texttt{.702} & \texttt{.649} & \texttt{0.385 EN /\allowbreak{} 0.282 ZH} & \texttt{0.316 EN /\allowbreak{} 0.311 ZH} & \texttt{0.455 EN /\allowbreak{} 0.312 ZH} \\
+\textbf{L42} · Gemma Deep & \texttt{.715} & \texttt{.602} & \texttt{0.275 EN /\allowbreak{} 0.174 ZH} & \textbf{\texttt{0.301 EN /\allowbreak{} 0.264 ZH}} & \textbf{\texttt{0.315 EN /\allowbreak{} 0.204 ZH}} \\
+\end{longtable}
+\end{ledger}
+}
+
+Look at how sharply \textbf{surface (\texttt{0b})} and \textbf{deep skeleton (\texttt{L42})} separate:
+
+\begin{itemize}
+\tightlist
+\item
+  At \textbf{\texttt{0b}}, stripping out the \texttt{\textasciitilde{}4.4k}-token gateway context cuts \texttt{Terra \ensuremath{\leftrightarrow} Sol} cosine distance cleanly in \textbf{half} (\texttt{0.197 \ensuremath{\rightarrow} 0.096} EN, \texttt{0.138 \ensuremath{\rightarrow} 0.097} ZH), way below the 1,000 random matched-size subsample band---showing that an injected upstream prompt heavily alters surface typography and wording.
+\item
+  At \textbf{\texttt{EN L42}}, removing those 59 \texttt{hi} prompts leaves \texttt{Terra \ensuremath{\leftrightarrow} Sol} sitting flat inside the 95\% control envelope (\texttt{0.275} full vs \texttt{0.301} bare vs \texttt{0.315} control mean; ZH bare nudges slightly above \texttt{0.254} to \texttt{0.264}), confirming why \texttt{Terra} stays anchored next to \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} across both layers (\texttt{Row r =\allowbreak{} +0.9803}).
+\end{itemize}
+
+\separator
+
+\section{\texorpdfstring{3. Case 2 · \texttt{glm-\allowbreak{}5.3}\textquotesingle s Thinking Cap \& \texttt{grok-\allowbreak{}4.7}\textquotesingle s Chinese Surface Collapse}{3. Case 2 · glm-5.3\textquotesingle s Thinking Cap \& grok-4.7\textquotesingle s Chinese Surface Collapse}}
+
+Our matched \textbf{\texttt{usable\_\allowbreak{}prose} sensitivity check} (\texttt{\textgreater{} 30} units across all 16 models: \texttt{147 EN /\allowbreak{} 119 ZH /\allowbreak{} 117 common} prompts) uncovered two dramatic illusions in raw surface scoring (center panel of \chapterlink{fig:study2_forensics_controls}{\texttt{study2\_\allowbreak{}forensics\_\allowbreak{}controls.png}}):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The \texttt{glm-\allowbreak{}5.3} cap illusion.} In Chinese, \texttt{31} \texttt{glm-\allowbreak{}5.3} calls hit the \texttt{2,\allowbreak{}048} combined completion+thinking cap (\texttt{reasoning\_\allowbreak{}chars} median \texttt{3,\allowbreak{}807.5 EN /\allowbreak{} 3,\allowbreak{}498.5 ZH}), leaving \textbf{\texttt{30} passages with just \texttt{1–4} Han characters} (\texttt{12} expository, \texttt{4} literary, \texttt{14} argumentative). On the full 150-prompt ZH panel, \texttt{0b} seemed to recognize \texttt{glm-\allowbreak{}5.3} at \texttt{34.0\%} (\texttt{47/\allowbreak{}150} in the audit probe)---until we checked which 47: it recognized \textbf{all \texttt{30} broken fragments} and only \texttt{17/\allowbreak{}120} complete essays! Once restricted to the \texttt{119} clean prompts, \texttt{glm-\allowbreak{}5.3} jumps from \texttt{23.5\%} (\texttt{0b}) to \textbf{\texttt{47.9\%} (\texttt{L42}, \texttt{+24.4 pp})}, proving a strong genuine stylistic skeleton even when truncated scraps are gone (and reversing its apparent \texttt{-\allowbreak{}40.22}-Han deficit into \texttt{+5.13} Han above peers).
+\item
+  \textbf{\texttt{grok-\allowbreak{}4.7-\allowbreak{}build}\textquotesingle s \texttt{+44.5 pp} Layer-42 rescue.} Every \texttt{grok-\allowbreak{}4.7} call returned \texttt{grok-\allowbreak{}4.7-\allowbreak{}build} with constant upstream framing (\texttt{1,\allowbreak{}277–1,\allowbreak{}302 EN} / \texttt{1,\allowbreak{}285–1,\allowbreak{}318 ZH} prompt tokens; median \texttt{1,\allowbreak{}289 /\allowbreak{} 1,\allowbreak{}300}, positive reasoning characters on \texttt{134/\allowbreak{}150} EN and \texttt{148/\allowbreak{}150} ZH---with no bare-weight control available). Notice our \textbf{strict methodological caveat}: whatever we measure on \texttt{grok-\allowbreak{}4.7} fingerprints that deployed build endpoint, not unprompted base weights. Even stranger, in Chinese \texttt{0b}, \texttt{grok-\allowbreak{}4.7} practically vanished---hitting just \textbf{\texttt{5.0\%} (\texttt{6/\allowbreak{}119})} on clean Chinese prose (\texttt{6.7\%} full). Yet inside \textbf{Gemma \texttt{L42}}, Grok\textquotesingle s Chinese skeleton snapped right back to \textbf{\texttt{49.6\%}} (\texttt{+44.5 pp}, matching its \texttt{48.3\%} usable English \texttt{L42} recall) and held \texttt{Row r =\allowbreak{} +0.9008}.
+\end{enumerate}
+
+\emph{(We also ran a \texttt{fresh\_\allowbreak{}only} (\texttt{90 EN /\allowbreak{} 100 ZH}) slice isolating freshly collected prompts \texttt{p051+} from the reused \texttt{p001–p050} pilot expository prompts: full-cohort patterns hold cleanly, with \texttt{0b} at \texttt{53.12\% EN /\allowbreak{} 37.31\% ZH} and \texttt{L42} at \texttt{49.93\% EN /\allowbreak{} 39.25\% ZH}, confirming no pilot-batch artifact created our findings.)}
+
+\separator
+
+\section{4. Case 3 · 14 Coherent Models vs. Two Sharp Bilingual Splitters}
+
+If 16\ensuremath{\times}16 English and Chinese maps correlate at \texttt{r =\allowbreak{} +0.8452} in \texttt{L42}, do \emph{all} 16 individual models obey the symmetry? Computing row-wise \texttt{r(EN,\allowbreak{} ZH)} across each model\textquotesingle s 15 distances in \texttt{L42}, paired with cross-lingual \texttt{L21} Z-score transfer retention (\texttt{mean cross-\allowbreak{}lingual recall /\allowbreak{} mean monolingual L21 recall}), splits the lineup cleanly into \textbf{14 coherent models} and \textbf{2 unmistakable outliers}:
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1111}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Model
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+EN \texttt{L21}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+ZH \texttt{L21}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{EN\ensuremath{\rightarrow}ZH}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{ZH\ensuremath{\rightarrow}EN}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean Retention
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{L42} Row \texttt{r}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+EN \#1 Neighbor (\texttt{d})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+ZH \#1 Neighbor (\texttt{d})
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} & \texttt{22.7\%} & \texttt{38.7\%} & \texttt{24.7\%} & \texttt{20.0\%} & \texttt{72.8\%} & \textbf{\texttt{+0.9803}} & \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} (\texttt{.275}) & \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} (\texttt{.174}) \\
+\texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} & \texttt{43.3\%} & \texttt{40.7\%} & \texttt{26.0\%} & \texttt{31.3\%} & \texttt{68.3\%} & \textbf{\texttt{+0.9638}} & \texttt{gpt-\allowbreak{}6-\allowbreak{}astra} (\texttt{.275}) & \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} (\texttt{.174}) \\
+\texttt{kimi-\allowbreak{}k3.1-\allowbreak{}pro} & \texttt{43.3\%} & \texttt{46.7\%} & \texttt{33.3\%} & \texttt{32.7\%} & \texttt{73.3\%} & \textbf{\texttt{+0.9425}} & \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} (\texttt{.318}) & \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} (\texttt{.354}) \\
+\texttt{qwen3.8-\allowbreak{}27b} & \texttt{66.0\%} & \texttt{57.3\%} & \texttt{57.3\%} & \texttt{50.7\%} & \textbf{\texttt{87.6\%}} & \texttt{+0.9046} & \texttt{qwen3.8-\allowbreak{}flash} (\texttt{.020}) & \texttt{qwen3.8-\allowbreak{}flash} (\texttt{.010}) \\
+\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} & \texttt{80.7\%} & \texttt{70.0\%} & \texttt{58.0\%} & \texttt{58.7\%} & \texttt{77.4\%} & \texttt{+0.9020} & \texttt{qwen3.8-\allowbreak{}flash} (\texttt{.192}) & \texttt{qwen3.8-\allowbreak{}flash} (\texttt{.231}) \\
+\texttt{gpt-\allowbreak{}6.2-\allowbreak{}sol} & \texttt{90.0\%} & \texttt{92.7\%} & \texttt{54.7\%} & \textbf{\texttt{92.0\%}} & \texttt{80.3\%} & \texttt{+0.8898} & \texttt{gpt-\allowbreak{}6-\allowbreak{}sol} (\texttt{.097}) & \texttt{gpt-\allowbreak{}6-\allowbreak{}sol} (\texttt{.113}) \\
+\emph{Other 8 peers} & \texttt{21–73\%} & \texttt{21–67\%} & \texttt{18–47\%} & \texttt{16–57\%} & \texttt{64.6–82.2\%} & \textbf{\texttt{+0.841 to +0.931}} & \emph{(consistent across languages)} & \emph{(consistent)} \\
+\textbf{\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash}} & \texttt{52.0\%} & \texttt{43.3\%} & \textbf{\texttt{11.3\%}} & \textbf{\texttt{8.7\%}} & \textbf{\texttt{21.0\%}} & \textbf{\texttt{+0.3180}} & \texttt{kimi-\allowbreak{}k3} (\texttt{.322}) & \texttt{qwen4-\allowbreak{}max} (\texttt{.579}) \\
+\textbf{\texttt{qwen4-\allowbreak{}max}} & \texttt{62.0\%} & \texttt{60.7\%} & \texttt{39.3\%} & \texttt{44.7\%} & \textbf{\texttt{68.5\%}} & \textbf{\texttt{+0.0943}} & \textbf{\texttt{glm-\allowbreak{}5.3} (\texttt{.391}), \texttt{haiku} (\texttt{.574})} & \textbf{\texttt{qwen3.8-\allowbreak{}max} (\texttt{.282})} \\
+\end{longtable}
+\end{ledger}
+}
+
+Look at those bottom two rows---two completely different kinds of bilingual dissociation:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash} · Collapse across the language border:} Within English alone (\texttt{52.0\%}) and Chinese alone (\texttt{43.3\%}), it is cleanly identifiable. The moment you try cross-lingual transfer at \texttt{L21}, recall crashes to \textbf{\texttt{11.3\%} (\texttt{EN \ensuremath{\rightarrow} ZH})} and \textbf{\texttt{8.7\%} (\texttt{ZH \ensuremath{\rightarrow} EN})}---only \texttt{21.0\%} retention, while every other model retains \texttt{64.6\%–87.6\%}, and its \texttt{L42} neighborhood drops to \texttt{r =\allowbreak{} +0.3180}.
+\item
+  \textbf{\texttt{qwen4-\allowbreak{}max} · Strong self-signature, bifurcated neighborhood:} Unlike DeepSeek, \texttt{qwen4-\allowbreak{}max} preserves \textbf{\texttt{68.5\%}} cross-lingual transfer retention (it shares a distinct signature in both languages---compare its \texttt{135} English and \texttt{200} Chinese em-dashes \texttt{—} against \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902}\textquotesingle s \texttt{11} and \texttt{8}!). Yet its relative neighborhood correlation drops to \textbf{\texttt{r =\allowbreak{} +0.0943}}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    In \textbf{Chinese \texttt{L42}}, \texttt{qwen4-\allowbreak{}max} stays cleanly at home next to \textbf{\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} (\texttt{0.282})}, \texttt{qwen3.8-\allowbreak{}27b} (\texttt{0.498}), and \texttt{qwen3.8-\allowbreak{}flash} (\texttt{0.501}).
+  \item
+    In \textbf{English \texttt{L42}}, it walks clear across the map to sit right next to \textbf{\texttt{glm-\allowbreak{}5.3} (\texttt{0.391})} and \textbf{\texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} (\texttt{0.574}---down nearly 3\ensuremath{\times} from \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902}\textquotesingle s \texttt{1.590})}, while pulling \texttt{0.996–1.245} away from the \texttt{Qwen3.8} cluster.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Also Note: Cross-Lingual Drift vs. Within-Model Consistency}
+
+Even before speculating \emph{why} drift happens, cross-lingual drift magnitude turns out to track \textbf{how tightly a model behaves around its own prompt-centered centroid across 150 prompts} (\texttt{mean\_\allowbreak{}l21} within-model cosine dispersion \texttt{cosDisp}). Across all 16 models, higher cross-lingual retention (\texttt{Ret\%}) correlates negatively with prompt-to-prompt scatter (\textbf{\texttt{r =\allowbreak{} -\allowbreak{}0.4071} EN / \texttt{-\allowbreak{}0.4562} ZH}):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tightest prompt-to-prompt stability:} \texttt{qwen3.8-\allowbreak{}flash} (\texttt{0.2393 EN /\allowbreak{} 0.2527 ZH}, \texttt{76.1\%} retention), \texttt{qwen3.8-\allowbreak{}27b} (\texttt{0.2608 /\allowbreak{} 0.2534}, \texttt{87.6\%}), and \texttt{gpt-\allowbreak{}6.2-\allowbreak{}sol} (\texttt{0.3351 /\allowbreak{} 0.3789}, \texttt{80.3\%}).
+\item
+  \textbf{Elevated scatter alongside cross-lingual drift or split serving:} \texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash}---which suffers the largest cross-lingual drop (\texttt{+37.7 pp}, down to \texttt{21.0\%} retention)---also shows high prompt dispersion (\texttt{0.6888 EN /\allowbreak{} 0.7300 ZH}), alongside \texttt{qwen4-\allowbreak{}max} (\texttt{0.7112 /\allowbreak{} 0.6694}) and split-gateway \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} (\texttt{0.6938 /\allowbreak{} 0.6527}). \emph{(Notably, public engineering analyses of DeepSeek-V4.1-Flash\textquotesingle s September 2026 release documented structural ``phase sensitivity'' from aggressive CED + CSA2/FP4 KV-cache compression as well as rapid backend snapshot/routing churn---though in short \textasciitilde120-word passages here, \texttt{qwen3.8-\allowbreak{}2.4t-\allowbreak{}a95b} also shows \texttt{0.7039 /\allowbreak{} 0.6799} dispersion while retaining \texttt{82.2\%}, proving this is an empirical clue rather than a 1-to-1 rule.)}
+\end{itemize}
+
+\separator
+
+\section{5. Open Questions Left on the Bench: Drift Stability, Guardrails, and Post-Training}
+
+Why would 14 models bind their English and Chinese skeletons together at \texttt{r =\allowbreak{} +0.84} to \texttt{+0.98}, while \texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash} fails cross-lingual transfer and \texttt{qwen4-\allowbreak{}max} slides into different neighborhoods per language?
+
+One natural hypothesis we want to \textbf{flag explicitly here---and leave on the table for future investigators to test directly}---is \textbf{language-conditioned post-training and asymmetric safety/compliance guardrails} (``思想钢印''):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Why guardrails belong on the candidate list.} In real-world usage, several bilingual models enforce noticeably asymmetric refusal or compliance layers between Chinese and English---sometimes triggering strict refusals on sensitive prompts in Chinese while answering freely on essentially the same prompt in English, even over identical non-censored relay routes (where connection resets cannot explain the asymmetry). Combined with RLHF style tuning that reshapes surface tone without deleting underlying pretraining knowledge, heavy language-specific compliance/preference alignment is a plausible contributor to divergence in \emph{residual tone, hedging rhythm, and conditional token expectations} even on neutral prompts.
+\item
+  \textbf{Why guardrails are NOT a clean 1-to-1 explanation---and must not be overclaimed.} Look right inside our own table: \texttt{qwen3.8-\allowbreak{}27b}, \texttt{qwen3.8-\allowbreak{}flash}, and \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} operate inside the exact same domestic compliance context, yet achieve \textbf{\texttt{r =\allowbreak{} +0.9020 to +0.9051}} and \textbf{\texttt{76.1\%–87.6\%}} cross-lingual transfer retention! Conversely, \texttt{qwen4-\allowbreak{}max}\textquotesingle s English shift toward \texttt{glm-\allowbreak{}5.3} / \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} paired with a 12\ensuremath{\times} surge in English em-dashes (\texttt{11 \ensuremath{\rightarrow} 135}) could just as easily reflect \textbf{English-heavy preference optimization, English distillation/synthetic fine-tuning mixtures, or deliberate prose-style recipes} rather than safety guardrails alone.
+\end{enumerate}
+
+Neutral 150-prompt prose (\texttt{expository /\allowbreak{} literary /\allowbreak{} argumentative /\allowbreak{} narrative}) \textbf{cannot disentangle} safety guardrails from English/Chinese preference tuning or backbone mixture differences. What would settle it? A clean \textbf{Study 3 intervention}: run fixed endpoints across \emph{(a) bare vs. known system-prompt channels} and \emph{(b) matched neutral prompts vs. benign trigger-adjacent prompts} in both languages, then measure whether \texttt{L21} cross-lingual transfer retention and \texttt{L42} row correlation respond specifically to guardrail activation.
+
+Before someone builds that next experiment, let us look at one more uncomfortable pattern hiding right inside Study 2\textquotesingle s Layer-42 map: \textbf{chronology}.
+
+\separator
+
+\begin{essayquote}
+Exact numbers for Terra strata, usable-prose recalls, and per-genre shifts are in \chapterlink{app:forensics}{docs/ASTRA\_\allowbreak{}STUDY2\_\allowbreak{}AUDIT.md} and \chapterlink{app:study2}{docs/STUDY2\_\allowbreak{}REPORT.md}.
+\end{essayquote}
+
+\chapter{Chronology, Supply-Chain Beta, and the Two-Way Limits of Osteology}\chaptermark{5 · Chronology \& Supply-Chain Beta}
+\label{ch:05}
+
+\emph{Cross-reference: see Figure~\ref{fig:study2_depth_and_transfer} in Chapter~3 for the depth-dissociation and cross-lingual geometry plots.}
+
+\section{1. Putting the Layer-42 Map Next to the 2026 Calendar}
+
+Whenever two competing models end up unusually close inside an unsupervised structural map---like \texttt{glm-5.3-flash \ensuremath{\leftrightarrow} claude-fable-5} (\texttt{0.1378}) or \texttt{kimi-k3 \ensuremath{\leftrightarrow} gpt-5.5} (\texttt{0.1522}) in \chapterlink{ch:01}{Essay 01}---readers naturally ask the same question:
+
+\begin{essayquote}
+\textbf{Are we looking at independent RLHF taste converging on the same register, or footprints of cross-model distillation?}
+\end{essayquote}
+
+A single snapshot never proves lineage. Still, lining up \textbf{verified 2026 release dates and threat-intelligence disclosures} beside Study 2\textquotesingle s \textbf{frozen \texttt{L42} cosine coordinates} (\href{https://github.com/starfield17/llm-osteology/blob/main/data/study2_plot_cache.json}{\texttt{study2\_\allowbreak{}plot\_\allowbreak{}cache.json}}) surfaces three sharp chronological alignments---followed immediately by a structural reality check that forces us to step \emph{above} single-model stylometry altogether.
+
+\subsection{Three Striking Chronological Alignments}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{\texttt{Kimi-\allowbreak{}K3} (Jul 16) \ensuremath{\rightarrow} July Extraction Disclosures \ensuremath{\rightarrow} \texttt{Kimi-\allowbreak{}K3.1-\allowbreak{}Pro} (Oct 23)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \texttt{GPT-\allowbreak{}5.6} launched on \textbf{July 9, 2026}, followed a week later by \textbf{\texttt{Kimi-\allowbreak{}K3} (July 16)}. In Study 2 \texttt{L42}, \texttt{kimi-\allowbreak{}k3} sits snugly inside the \texttt{Qwen3.8} cluster (\texttt{qwen3.8-\allowbreak{}flash 0.179 EN}, \texttt{qwen3.8-\allowbreak{}27b 0.187 ZH})---nowhere near \texttt{GPT-\allowbreak{}5.6-\allowbreak{}Sol} (\texttt{1.429 EN /\allowbreak{} 1.527 ZH}).
+  \item
+    Across \textbf{July 1--28} (disclosed by OpenAI in September), OpenAI disrupted a coordinated reasoning-extraction cluster of \texttt{\textgreater{}15,000} users (\texttt{16,\allowbreak{}000} relevant requests across \texttt{\textgreater{}4,000} users on July 24--25), linking a core subset to individuals associated with Moonshot while explicitly noting common control across the entire cluster was unestablished. Separately, Anthropic\textquotesingle s September report (\texttt{GTG-\allowbreak{}16002}) attributed \texttt{\textgreater{}23M} exchanges across May--July and a 5,380-account proxy network to Moonshot.
+  \item
+    On \textbf{October 23}, \textbf{\texttt{Kimi-\allowbreak{}K3.1-\allowbreak{}Pro}} arrived. Rather than drifting incrementally from \texttt{Kimi-\allowbreak{}K3} (\texttt{1.168 EN /\allowbreak{} 1.195 ZH} from its own predecessor), it leaped across the map---\textbf{making \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} its \#1 nearest neighbor in BOTH English (\texttt{0.318}) and Chinese (\texttt{0.354})}, with \texttt{gpt-\allowbreak{}6-\allowbreak{}astra} (Sep 3) right beside it (\texttt{0.418 EN /\allowbreak{} 0.357 ZH}), while staying noticeably farther from later releases \texttt{GPT-\allowbreak{}6-\allowbreak{}Sol} (Sep 22, \texttt{0.669 /\allowbreak{} 0.595}) and \texttt{GPT-\allowbreak{}6.2-\allowbreak{}Sol} (Nov 17, \texttt{0.873 /\allowbreak{} 0.742}).
+  \end{itemize}
+\item
+  \textbf{\texttt{Claude Opus 5} (Jul 24) \ensuremath{\rightarrow} \texttt{GLM-\allowbreak{}5.3} (Aug 14) \ensuremath{\rightarrow} Anthropic\textquotesingle s September Disclosure}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Across both Study 1 (\texttt{glm-5.3-flash \ensuremath{\leftrightarrow} claude-fable-5} at \texttt{0.1378}, \texttt{glm-\allowbreak{}5.3} as \texttt{claude-\allowbreak{}opus-\allowbreak{}5}\textquotesingle s \#1 centroid at \texttt{0.5333}) and Study 2 English \texttt{L42} (\texttt{glm-\allowbreak{}5.3} sitting \textbf{\texttt{0.235}} from \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5}, its \#1 neighbor), GLM and Claude stay persistently intertwined.
+  \item
+    Anthropic\textquotesingle s primary 154-page threat-intelligence report (September 10, \texttt{GTG-\allowbreak{}16006}, pp. 150--151) adds a crucial mechanistic detail: beyond \texttt{\textgreater{}3.4M} exchanges over 17 days in June--July, \textbf{ahead of \texttt{GLM-\allowbreak{}5.3}, Zhipu used Claude across its post-training pipeline to judge model outputs, clean and normalize reasoning transcripts, score and filter training data, write tasks, provide solutions, and implement tests.} When a teacher model acts as both cleaner and judge across an entire post-training stack, structural convergence follows almost automatically.
+  \end{itemize}
+\item
+  \textbf{May--July Qwen Disclosures \ensuremath{\rightarrow} \texttt{Qwen3.8-\allowbreak{}Max} (Aug) vs. \texttt{Qwen4-\allowbreak{}Max} (Nov 16) Bilingual Split}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{\texttt{Qwen3.8-\allowbreak{}Max} (Aug 2026)} sits \textbf{\texttt{1.590} cosine units} from \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} in Study 2 English \texttt{L42}---practically across the map.
+  \item
+    Following Anthropic\textquotesingle s September 10 disclosure of \texttt{\textgreater{}151M} May--July exchanges attributed to Alibaba affiliates (\texttt{GTG 16005}, targeting agentic tasks, software engineering, kernel development, and internal RL-environment R\&D, linked to \texttt{Qwen 3.5/\allowbreak{}3.6/\allowbreak{}3.7} SFT), \textbf{\texttt{Qwen4-\allowbreak{}Max}} released on \textbf{November 16}: its English \texttt{L42} distance to \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} dropped nearly threefold (\texttt{1.590 \ensuremath{\rightarrow} 0.574}) and its \#1 English neighbor shifted to \texttt{glm-\allowbreak{}5.3} (\texttt{0.391}), even while its Chinese \texttt{L42} remained firmly anchored beside \texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} (\texttt{0.282}; see \chapterlink{ch:04}{Essay 04}).
+  \end{itemize}
+\end{enumerate}
+
+\separator
+
+\section{2. Why Prose Stylometry Alone Hits Two-Way Unidentifiability}
+
+Treating these alignments as a standalone ``distillation detector'' fails in \textbf{both} directions---it cannot rule out false positives, and just as fatally, it cannot rule out \textbf{false negatives}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{False positives (\emph{looking close ≠ illicit scraping}):}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    The open-weight thinking model \textbf{\texttt{qwen3.8-\allowbreak{}2.4t-\allowbreak{}a95b}} leans toward \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} (\texttt{0.424 EN /\allowbreak{} 0.326 ZH}), \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} (\texttt{0.560 /\allowbreak{} 0.371}), and \texttt{grok-\allowbreak{}4.7} (\texttt{0.303 ZH}) in \texttt{L42}, showing that reasoning-heavy RLHF and public synthetic recipes generate deep convergence on their own.
+  \item
+    Deployed APIs always reflect \texttt{weights \ensuremath{\times} wrapper \ensuremath{\times} decoding}, as \chapterlink{ch:04}{Essay 04} proved on \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} and \texttt{grok-\allowbreak{}4.7-\allowbreak{}build}.
+  \item
+    Crucially, as Section 3 documents below, \textbf{a lab that never scrapes a single unauthorized token can still converge toward US frontier models simply by purchasing validated RL environments legally from the same Western expert vendors or filtering data through LLM judges.}
+  \end{itemize}
+\item
+  \textbf{False negatives (\emph{looking far ≠ no distillation}) --- correcting a key blind spot:}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Look at \textbf{\texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash}} (September 2026): in Study 2\textquotesingle s four neutral prose genres, it sits \textbf{\texttt{1.431 EN}} from \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} and \textbf{\texttt{1.451–1.841 EN}} from every GPT model, clustering quietly beside \texttt{kimi-\allowbreak{}k3} (\texttt{0.322}) and \texttt{qwen3.8} (\texttt{0.328–0.379}).
+  \item
+    It is tempting to cite that distance as a clean counter-example against distillation. Yet Anthropic\textquotesingle s primary September report (\texttt{GTG-\allowbreak{}16001}, pp. 149--150) spells out a decisive nuance: \textbf{DeepSeek\textquotesingle s 12.1M+ exchanges over 14 days in July specifically targeted and relayed user sessions coming through third-party or Anthropic \emph{coding harnesses} (\texttt{Claude Code}, \texttt{Claude Agent SDK}, \texttt{OpenCode})}---not generic expository prose!
+  \item
+    Even more fundamentally, \textbf{output style is a controllable post-training variable}. A lab can distill reasoning or coding capability while applying independent persona RLHF or style scrubbing to general prose---or isolate distilled data to technical domains altogether. \textbf{Holding both facts together proves the two-way limit cleanly: neutral-prose distance from US labs shows only that a model\textquotesingle s everyday prose phenotype is not US-aligned; it never proves the absence of distillation.}
+  \end{itemize}
+\end{enumerate}
+
+\separator
+
+\section{3. Stepping Above Single-Model Style: The ``Industry Beta'' of 2026 Data \& Compute Supply Chains}
+
+If single-model stylometry hits two-way unidentifiability on provenance, how should an outside investigator evaluate whether cross-model distributional flow is real?
+
+Think of the distinction between \textbf{broad-market index beta} and \textbf{single-stock alpha}. You do not need private contract ledgers for every constituent company to verify the macro direction, bottlenecks, and capital flows of an industry. To test whether cross-model distributional mixing is a systemic property of the 2026 ecosystem, we cross-verified primary securities filings (SEC, SSE, NEEQ), DOJ indictments, Federal Register export rules, Anthropic\textquotesingle s 154-page primary threat-intelligence PDF, and controlled academic audits into a standalone companion dossier: \textbf{\href{https://github.com/starfield17/porous-frontier}{\texttt{porous-\allowbreak{}frontier}}}.
+
+Once you zoom out to the supply chain, cross-model convergence in 2026 is not a binary ``did Lab A steal from Lab B?'' mystery---it is the macroscopic output of \textbf{four interlocking multi-hundred-million to multi-billion-dollar conduits}:
+
+\subsection{Conduit 1 · Legitimate Upstream ``Piggybacking'' (\textasciitilde\$500M/yr US-to-China Data \& RL-Environment Trade)}
+
+\begin{itemize}
+\tightlist
+\item
+  Reporting by \emph{Forbes} (Aug 2026) and \emph{ChinaTalk} (\emph{``Piggybacking to the Frontier''}, Nov 11, 2026) estimates roughly \textbf{US\$500 million/year} in training-data sales from at least \textbf{nine US-based data vendors} (including Mercor, Surge AI, Turing, AfterQuery, and Invisible, with varying substantiation) to Chinese labs including Alibaba, Tencent, ByteDance, Moonshot, and Zhipu. \emph{(Scope note: this aggregate covers all training-data categories---expert reasoning, coding, evaluations, and RL environments; the RL-only share is undisclosed.)}
+\item
+  On the Western side, frontier labs already concentrate human-data budgets in a small oligopoly (\texttt{Scale/\allowbreak{}Outlier}, \texttt{Surge}, \texttt{Mercor}, \texttt{Handshake}---disrupted when Meta invested \textbf{US\$14.35B} in Scale AI in June 2025, prompting Google and peers to reallocate spend toward Surge and Mercor). When Chinese labs legally purchase pre-validated RL environments and grading rubrics built by the \textbf{same Western expert pools}, cross-national convergence in optimization targets and high-end English reasoning happens entirely above board.
+\item
+  This also offers a grounded structural explanation for \textbf{\texttt{qwen4-\allowbreak{}max}\textquotesingle s bilingual split (\texttt{r =\allowbreak{} +0.094})}: Chinese post-training rests on deep domestic corpora, lab-run Chinese expert platforms (ByteDance \texttt{Xpert}, Alibaba \texttt{Xiaotian Ruishi}, Tencent \texttt{AI Expert}), and China\textquotesingle s seven National Data Administration labeling bases, whereas top-tier English writing, coding, and RL environments remain disproportionately anchored in US vendors and US frontier teachers.
+\end{itemize}
+
+\subsection{Conduit 2 · High-Confidence Platform Telemetry: Industrial Extraction \& Shared Proxy Pools}
+
+\begin{itemize}
+\tightlist
+\item
+  Frontier-lab \textbf{threat-intelligence reports} should not be conflated with product marketing. OpenAI\textquotesingle s threat-intel disclosures (such as its Feb 2026 \emph{Cyber Special Operations} case and Sep/Nov 2026 anti-distillation reports) and Anthropic\textquotesingle s 154-page September 2026 report publish granular TTPs, make clear distinctions across actors, and sit behind two hard external corroborators:
+
+  \begin{enumerate}
+  \def\labelenumi{\arabic{enumi}.}
+  \tightlist
+  \item
+    \textbf{Joint government security advisory}: On \textbf{8 September 2026}, NSA, FBI, and CISA issued \textbf{\texttt{AA26-\allowbreak{}251A}}, independently warning of industrial-scale distillation by China-based AI firms via \emph{``transfer stations''} and pooled accounts across multiple providers.
+  \item
+    \textbf{Securities-law financial disclosure}: Anthropic\textquotesingle s final \textbf{SEC Form 424B4 prospectus (p. 151)} formally estimates that \textbf{approximately 5\%--7\% of total revenue for the nine months ended 30 September 2026} came from customers later found to violate usage policy \textbf{or commercial terms} (\emph{Financial Times} reported Anthropic linked that band to distillation in October investor briefings; the formal filing covers all policy/commercial-term violations without a China-only or lab-level split).
+  \end{enumerate}
+\item
+  Critically, Anthropic\textquotesingle s primary report (pp. 143--154) documents \textbf{four distinct operational modes} alongside Alibaba\textquotesingle s \texttt{\textgreater{}151M}-exchange proxy pools: live customer relay (\texttt{Moonshot}, \texttt{DeepSeek}), offline log replay and pipeline judging (\texttt{Xiaomi}, \texttt{Zhipu}), an affiliated shell proxy serving only Anthropic and OpenAI models (\texttt{MiniMax}), and buying pre-harvested user-Claude transcripts from third-party intermediaries (\texttt{SenseTime}).
+\item
+  \textbf{Shared infrastructure blurs edge provenance}: Page 148 explicitly notes that accounts inside Alibaba\textquotesingle s second pool also carried DeepSeek and Xiaomi traffic. Independently, two controlled 2026 audits---CISPA (\texttt{arXiv:\allowbreak{}2603.01919 v3}, discovering 17 shadow-API providers across 187 papers and auditing 24 endpoints across 3 representative providers, with \textbf{\texttt{11/\allowbreak{}24 =\allowbreak{} 45.83\%}} failing model-identity checks) and UCSB/UCSD (\texttt{arXiv:\allowbreak{}2604.08407 v1}, auditing 428 routers, finding \textbf{\texttt{2.1\%}} injecting malicious tool-call code and \textbf{\texttt{4.0\%}} abusing credentials)---document how gray-market relays simultaneously inject frontier distributions and obscure request-level ownership.
+\end{itemize}
+
+\subsection{\texorpdfstring{Conduit 3 · Symmetric Crowdwork Cheating \& \texttt{LLM-\allowbreak{}as-\allowbreak{}a-\allowbreak{}Judge} Perplexity Selection}{Conduit 3 · Symmetric Crowdwork Cheating \& LLM-as-a-Judge Perplexity Selection}}
+
+\begin{itemize}
+\tightlist
+\item
+  Distributional mixing is a global economic equilibrium, not a China-only story. Audited mainland filings highlight severe margin pressure on labor-heavy custom annotation (\texttt{Haitian Ruisheng} FY2025 revenue \texttt{+59.00\%} to \texttt{RMB 377.0M}, yet gross margin fell \texttt{18.38 pp} to \texttt{48.08\%} and operating cash flow shrank to \texttt{RMB 1.77M}, versus dataset-heavy \texttt{Datatang} reaching \texttt{54.12\%} gross margin in H1 2026), alongside extreme dispersion between commodity labeling and direct expert recruitment (\texttt{RMB 50–1,\allowbreak{}000/\allowbreak{}hr}).
+\item
+  Western expert platforms show striking symmetry: EPFL (\texttt{arXiv:\allowbreak{}2306.07899}) estimated \textbf{\texttt{33\%–46\%}} LLM use on an MTurk medical-summarization task; \emph{404 Media}, \emph{New Scientist}, and \emph{Inc.} documented AI-assisted cheating among OpenAI-project contractors, Outlier contributors, and Scale/Remotasks queues; and \emph{Business Insider} uncovered \textbf{at least 100 Facebook groups} reselling verified accounts for Outlier, Surge, and Mercor---the exact labor-market mirror of API account pools.
+\item
+  What turns individual cheating into systematic distributional convergence is \textbf{\texttt{LLM-\allowbreak{}as-\allowbreak{}a-\allowbreak{}Judge} filtering}. Wataoka et al. (\texttt{arXiv:\allowbreak{}2410.21819 v2}) measured a \textbf{\texttt{0.520} Equal Opportunity self-preference bias} for GPT-4 across 33,000 Chatbot Arena pairs (\texttt{94.5\%} recall when humans preferred GPT-4 vs. \texttt{42.5\%} on rival models), driven by \textbf{perplexity preference}: model judges systematically reward lower-perplexity responses aligned with their own probability distribution. Wherever strong models gatekeep QA, drafting with a frontier model and lightly editing beats authentic high-perplexity human prose on acceptance rate.
+\item
+  \textbf{The single real asymmetry is structural position}: Western frontier labs \emph{are} the upstream reservoir of teacher distributions, so supply-chain feedback loops look like \textbf{in-family stability} on their side, whereas on fast-following labs the exact same mechanics manifest as \textbf{cross-lab drift toward US clusters}.
+\end{itemize}
+
+\subsection{Conduit 4 · Structural Isomorphism \& Causal Feedback with Compute Smuggling}
+
+Placing recent Nvidia GPU-diversion and offshore-leasing enforcement beside the data chain exposes both a structural mirror and a causal link:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Verified enforcement record}: Between November 2025 and December 8, 2026, DOJ brought four major prosecutions---Janford Realtor (\texttt{400} A100s), Operation Gatekeeper / Hao Global (guilty plea; \texttt{\ensuremath{\ge}US\$160M} H100/H200 exported and attempted), Earthmade Computer (\texttt{\textgreater{}US\$300M} alleged via Malaysia and Singapore), and the March / \textbf{8 December 2026} Supermicro--Megaspeed superseding indictment (alleging \texttt{\textasciitilde{}US\$2.5B} in server purchases across 2024--2025, \texttt{\ensuremath{\ge}US\$510M} diverted to China, and non-functional \emph{``dummy''} servers staged at inspection sites). Following investigative estimates of \texttt{\textgreater{}US\$1B} in 3-month physical inflows (\emph{FT}) and multi-billion-dollar offshore leasing in Southeast Asia (\emph{Reuters}), BIS issued its \textbf{19 November 2026} \emph{Remote Access Rule} (\textbf{\texttt{91 FR 74970}} / \textbf{\texttt{15 CFR § 744.24}}), adding five-country destination licenses (Indonesia, Malaysia, Singapore, Thailand, Brazil) and controlling remote compute above \texttt{12,\allowbreak{}000,\allowbreak{}000} aggregate TPP for Country Group D:5 / Macau-headquartered firms.
+\item
+  \textbf{Isomorphism and causal feedback}:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    \textbf{Same economic geometry}: Inelastic demand plus regulatory friction births multi-tier intermediaries separating the nominal counterparty from the ultimate user---\textbf{hardware chains hide machine destination, API brokers hide caller identity, subcontracted labeling obscures production method, and expert platforms mediate human authenticity}. Every closed chokepoint pushes arbitrage up to a lighter, less auditable abstraction layer: \textbf{physical chips \ensuremath{\rightarrow} offshore cloud leasing \ensuremath{\rightarrow} pooled API tokens \ensuremath{\rightarrow} legally traded RL environments}.
+  \item
+    \textbf{Causal feedback \emph{(hypothesis)}}: Scarce frontier GPUs and HBM bandwidth raise the marginal cost of inference-heavy RL rollouts and exploratory calibration. Under tight compute budgets, paying for pre-validated Western RL environments or extracting teacher trajectories becomes an economically rational way to \textbf{substitute high-signal external data for costly compute trial-and-error}.
+  \end{itemize}
+\end{itemize}
+
+\begin{essayquote}
+\textbf{Revisiting the ``Gemini Island'' --- A Falsifiable 2027 Prediction} Seen through this supply-chain lens, the most striking anomaly in \chapterlink{ch:01}{Essay 01}---\textbf{the Gemini Island} (\texttt{97.5\%} within-island retention, zero cross-island nearest neighbors)---gains a crisp structural explanation: across 2024--2026, commercial proxy pools, crowdworker cheating defaults, and \texttt{LLM-\allowbreak{}as-\allowbreak{}a-\allowbreak{}Judge} pipelines overwhelmingly standardized on \textbf{GPT and Claude} (with Google GTIG\textquotesingle s commercial extraction advisories arriving later in the cycle). \textbf{The Gemini Island may largely be the phenotypic shadow of an ecosystem not yet used as the industry\textquotesingle s default public judge and scraping substrate.} That yields a clean, falsifiable 2027 test: as late-2026 OpenAI and Anthropic lockouts push extraction and evaluation traffic toward Gemini 4, rerunning our exact 150-prompt Study 2 protocol in 2027 should reveal \textbf{whether the Gemini Island\textquotesingle s walls begin to erode as cross-island neighbors drift closer.}
+\end{essayquote}
+
+\separator
+
+\section{4. Three Open Questions Left for Anyone Who Picks This Up Next}
+
+Combining supply-chain beta with structural osteology sharpens what we know---while keeping strict discipline about what public data still \textbf{cannot} see (no lab discloses its exact mix across in-house labor, domestic vendors, US RL vendors, and gray relays; see the full Unobserved Blanks Ledger in \href{https://github.com/starfield17/porous-frontier}{\texttt{porous-\allowbreak{}frontier}}):
+
+\subsection{Open Question A · Inside a Mixed Supply Chain, Which Layer Actually Governs Output Geometry?}
+
+Supply-chain beta establishes that cross-model distributional flow is real at multi-hundred-million to multi-billion-dollar scale, while osteology measures the \textbf{net behavioral phenotype} left after legitimate vendor reuse, gray relays, judge filtering, and style scrubbing all act together. Separating the three contamination categories (\emph{intentional distillation}, \emph{undeclared model-assisted annotation}, and \emph{incidental distributional mixing}) requires moving from closed-box guesswork to \chapterlink{ch:06}{Essay 06}\textquotesingle s \textbf{open-weight \texttt{2\ensuremath{\times}2} ground-truth calibration (\texttt{Base \ensuremath{\times} Teacher})}, controlled reward-model ablations, and longitudinal tracking of whether the \textbf{Gemini Island} narrows in 2027.
+
+\subsection{Open Question B · Does Cross-Lingual Drift Magnitude Measure a Model\textquotesingle s Own Behavioral Stability?}
+
+Independent of \emph{why} two languages diverge, \textbf{how big the cross-lingual drift is} correlates noticeably with \textbf{how widely a model scatters across prompts in monolingual space} (\texttt{L21} transfer retention vs. prompt-centered dispersion: \textbf{\texttt{r =\allowbreak{} -\allowbreak{}0.4071} EN / \texttt{-\allowbreak{}0.4562} ZH}). Consistent endpoints (\texttt{qwen3.8-\allowbreak{}flash} \texttt{0.239 /\allowbreak{} 0.253}, \texttt{qwen3.8-\allowbreak{}27b} \texttt{0.261 /\allowbreak{} 0.253}, \texttt{gpt-\allowbreak{}6.2-\allowbreak{}sol} \texttt{0.335 /\allowbreak{} 0.379}) anchor both low scatter and \texttt{76\%–88\%} transfer retention, whereas \texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash}---which has both the steepest cross-lingual drop (\texttt{+37.7 pp}, down to \texttt{21.0\%} retention) and documented external complaints over compressed KV-cache ``phase sensitivity'' and rapid snapshot/routing churn---also shows high prompt dispersion (\texttt{0.689 /\allowbreak{} 0.730}). Yet \texttt{qwen3.8-\allowbreak{}2.4t-\allowbreak{}a95b} breaks the clean pattern (\texttt{0.704 /\allowbreak{} 0.680} scatter with \texttt{82.2\%} retention), leaving a clean empirical test: \textbf{does cross-lingual drift predict run-to-run / task-to-task output variance on benchmarks?}
+
+\subsection{Open Question C · Can Controlled Interventions Decouple Dual-Track Supply Chains from Language-Conditioned Guardrails?}
+
+Why did \texttt{14/\allowbreak{}16} models preserve \texttt{64.6\%–87.6\%} of their identity across English and Chinese at \texttt{L21} (up to \texttt{92.0\%} \texttt{ZH\ensuremath{\rightarrow}EN} on \texttt{gpt-\allowbreak{}6.2-\allowbreak{}sol}) and \texttt{r =\allowbreak{} +0.841 to +0.980} at \texttt{L42}, while \texttt{deepseek-\allowbreak{}v4.1-\allowbreak{}flash} collapsed to \textbf{\texttt{21.0\%} retention} (\texttt{r =\allowbreak{} +0.318}) and \texttt{qwen4-\allowbreak{}max} kept \texttt{68.5\%} retention yet plunged to \textbf{\texttt{r =\allowbreak{} +0.094}}?
+
+We now have two non-exclusive candidate mechanisms on the table: \textbf{asymmetric dual-track EN/ZH post-training supply chains} (Western vendors/teachers in English vs. domestic teams in Chinese) and \textbf{language-conditioned safety/compliance guardrails} (\chapterlink{ch:04}{Essay 04}). Future work can separate them cleanly via a \textbf{Study 3B intervention}:
+
+\begin{itemize}
+\tightlist
+\item
+  test fixed endpoints under \emph{(bare vs. explicit system prompt)} \ensuremath{\times} \emph{(matched neutral prompts vs. benign boundary-adjacent prompts)} in both EN and ZH;
+\item
+  strip overt refusal boilerplate and ask whether \emph{non-refusal completions} exhibit selective \texttt{L21} retention drops and \texttt{L42} neighborhood shifts relative to neutral controls like \texttt{qwen3.8} (\texttt{r =\allowbreak{} +0.902–0.905}).
+\end{itemize}
+
+\separator
+
+\section{5. What Osteology---Paired with Supply-Chain Beta---Does Establish}
+
+Strip away speculation, and here is the bedrock that survives every audit in this repository:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Models keep deep structural skeletons even after words vanish.} Pure syntax, reversible opportunity residuals, and middle-layer activations of a single frozen 4B observer (\texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B}, zero family overlap with the 16 test models) separate 16 endpoints at \textbf{\texttt{57.67\%} EN / \texttt{51.67\%} ZH} (\texttt{61.28\% /\allowbreak{} 53.54\%} equal-genre; \texttt{9.8\ensuremath{\times} / 8.6\ensuremath{\times}} chance) and keep \textbf{\texttt{94.48\%}} of Study 1\textquotesingle s 2,699 passages locked inside three continents.
+\item
+  \textbf{Depth separates surface tells (\texttt{L21}) from cross-lingual geometry (\texttt{L42}).} Gemma Layer 42 aligns English and Chinese 16\ensuremath{\times}16 model geometries at \textbf{\texttt{r =\allowbreak{} +0.8452} (\texttt{p =\allowbreak{} 0.0001})} and preserves \textbf{\texttt{r =\allowbreak{} +0.891} EN / \texttt{+0.924} ZH} across contrasting genres, allowing zero-shot cross-lingual model identification at \textbf{\texttt{41.63\%} \texttt{ZH \ensuremath{\rightarrow} EN}} (\texttt{p =\allowbreak{} 0.0001}).
+\item
+  \textbf{Protocol boundaries are real---and measurable.} Mixing unaligned historical wrappers wrecks cross-corpus probes (\texttt{qwen3.8-\allowbreak{}max-\allowbreak{}0902} landing \texttt{1.433} units away; Room A \ensuremath{\leftrightarrow} Room B six-anchor Mantel \textbf{\texttt{r =\allowbreak{} +0.154,\allowbreak{} p =\allowbreak{} 0.701}}), while within a single controlled protocol relative geometry holds across languages, genres, and even mid-stream gateway splits (\texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} invariant at \texttt{EN L42}).
+\item
+  \textbf{Supply-chain beta and behavioral osteology play distinct, complementary roles.} Establishing whether cross-model distributional flow exists at industry scale belongs to primary supply-chain ledgers, platform threat telemetry, and enforcement records (\href{https://github.com/starfield17/porous-frontier}{\texttt{porous-\allowbreak{}frontier}}). What osteology uniquely delivers is not a two-way-unidentifiable courtroom paternity test, but an exact X-ray of the \textbf{net behavioral phenotype} that actually survives legal vendor reuse, gray relays, judge bias, and style scrubbing.
+\end{enumerate}
+
+For our concrete critique of naive LLM phylogenetics, five falsifiable attack vectors (\texttt{Base \ensuremath{\times} Teacher} open-weight 2\ensuremath{\times}2 calibration, \texttt{Lab vs. Era} longitudinal pull, generational \(\Delta\) trajectories, neutral-mutation filters, and Study 3B interventions), and a verified map of 45 zero-API-cost public corpora, continue to the epilogue: \textbf{\chapterlink{ch:06}{06 · Margin Notes for Future Travelers}}.
+
+\chapter{Margin Notes for Future Travelers: From Osteology to Mechanistic Lineage}\chaptermark{6 · Margin Notes \& Roadmap}
+\label{ch:06}
+
+\separator
+
+\section{1. Closing the Lab Notebook---and Leaving the Margin Wide}
+
+Studies 1 and 2 have said everything that 18 blind competition endpoints and 16 controlled bilingual models can honestly say. Rather than stretching this repository into speculative closed-box forensics, we are sealing the completed empirical record at \chapterlink{ch:05}{Essay 05}.
+
+Still, a research notebook shouldn\textquotesingle t end with a bare list of unanswered questions---it should also leave behind the \textbf{working hypotheses, experimental designs, traps we already mapped, and free supply depots} that might actually let someone crack them. Like a margin note left in an old textbook, this final chapter lays out why naive ``LLM phylogenetics'' hits a wall, followed by \textbf{five concrete, falsifiable paths} that could move this line of work from observational anatomy into mechanistic science.
+
+\separator
+
+\section{2. Why Biological Phylogenetics Breaks Down Literally (Three Walls to Clear First)}
+
+Once you see clean family continents in \chapterlink{ch:01}{Essay 01} and cross-lingual skeletons in \chapterlink{ch:03}{Essay 03}, an obvious ambition jumps out: \emph{can we upgrade LLM osteology from phenetics (pairwise distance) into true cladistic phylogenetics---reconstructing evolutionary trees and ``bloodline admixture'' from prose alone?}
+
+Before trying, any future investigator has to reckon with three structural ways LLMs refuse to behave like biological organisms:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Horizontal gene transfer overpowers vertical descent.} Biological trees work because species inherit DNA vertically and rarely swap organs overnight. LLMs combine slow vertical inheritance (pretraining weights and tokenizers) with massive horizontal transfers: post-training recipes, shared synthetic traces, preference rubrics, and benchmark-driven RLHF. In Study 2, \texttt{kimi-k3 \ensuremath{\rightarrow} kimi-k3.1-pro} jumped \texttt{1.17} Layer-42 units in a single release, and \texttt{qwen3.8-max \ensuremath{\rightarrow} qwen4-max} cut its English distance to \texttt{claude-\allowbreak{}haiku-\allowbreak{}5-\allowbreak{}5} nearly threefold (\texttt{1.590 \ensuremath{\rightarrow} 0.574}) while leaving its Chinese neighborhood untouched.
+\item
+  \textbf{Surface ``neutral habits'' are epigenetic, not fossilized DNA.} In biology, neutral mutations drift slowly. In hosted LLMs, a punctuation or formatting habit can flip in weeks: independent route audits in November 2026 (\texttt{name-\allowbreak{}that-\allowbreak{}llm-\allowbreak{}open-\allowbreak{}pool} v17) caught served Gemini em-dash rates leaping from \texttt{0–1\%} to \texttt{20–70\%} within a single month. Any feature that shifts overnight under a silent rollout tracks the \emph{latest wrapper or post-training pass}, not deep ancestry.
+\item
+  \textbf{The identifiability wall persists---even with weights.} On closed black-box APIs, burning ten times more tokens still cannot strictly separate direct synthetic distillation, shared third-party annotation vendors, and convergent RLHF aesthetic optima. More subtly, \textbf{even open weights only witness weight-level inheritance} (continued pretraining or fine-tuning from a shared checkpoint). When a lab trains a fresh architecture from scratch on synthetic outputs from another model (\emph{data-level distillation}), gradient descent from independent random initializations leaves no shared coordinate DNA in parameter space---its residual lives only in the output distribution.
+\end{enumerate}
+
+None of this kills the program. It simply tells us to stop treating black-box prose as a courtroom paternity test and start designing \textbf{calibrated, falsifiable mechanisms}.
+
+\separator
+
+\section{3. Five Feasible Attack Vectors Worth Trying Next}
+
+\subsection{\texorpdfstring{Path 1 · Open-Weight Ground-Truth \texttt{2\ensuremath{\times}2} Calibration (\texttt{Base \ensuremath{\times} Teacher})}{Path 1 · Open-Weight Ground-Truth 2\ensuremath{\times}2 Calibration (Base \ensuremath{\times} Teacher)}}
+
+\emph{The single highest-leverage experiment missing from v1---requiring zero closed-API spend.}
+
+Instead of guessing ancestry on closed commercial endpoints, calibrate what \texttt{L10 /\allowbreak{} L21 /\allowbreak{} L42} and \texttt{opp\_\allowbreak{}z} \textbf{actually measure} on open-weight checkpoints with public ``birth certificates'':
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pretraining Base (Biological Parent)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Native Post-Training
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verified Same-Teacher Distillation (Foster Parent)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{\texttt{Qwen2.5}} & \texttt{Qwen2.5-\allowbreak{}7B /\allowbreak{} 32B-\allowbreak{}Instruct} & \texttt{DeepSeek-\allowbreak{}R1-\allowbreak{}Distill-\allowbreak{}Qwen-\allowbreak{}7B /\allowbreak{} 32B} \\
+\textbf{\texttt{Llama-\allowbreak{}3.1 /\allowbreak{} 3.3}} & \texttt{Llama-\allowbreak{}3.1-\allowbreak{}8B /\allowbreak{} 3.3-\allowbreak{}70B-\allowbreak{}Instruct} & \texttt{DeepSeek-\allowbreak{}R1-\allowbreak{}Distill-\allowbreak{}Llama-\allowbreak{}8B /\allowbreak{} 70B} \\
+\textbf{Anchors \& Controls} & Teacher itself: \texttt{DeepSeek-\allowbreak{}R1} & Independent reasoning control: \texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Think} vs. \texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Instruct} (plus \texttt{Llama-\allowbreak{}3} \texttt{Base /\allowbreak{} SFT /\allowbreak{} DPO /\allowbreak{} SimPO}) \\
+\end{longtable}
+\end{ledger}
+}
+
+Run all cells on the exact same matched prompt panel under \textbf{two independent outside-family frozen judges} (e.g., \texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B} paired with a frozen Mistral or Llama/Qwen base observer not shared with the tested pair) and ask one decisive question: \textgreater{} \textbf{When verified data-level distillation occurs, does \texttt{R1-\allowbreak{}Distill-\allowbreak{}Llama} stay locked to its pretraining parent (\texttt{Llama}), jump to its distillation teacher (\texttt{DeepSeek-\allowbreak{}R1}), or decouple by layer depth---shallow/mid layers tracking base \& tokenizer, deep layers tracking the post-training teacher?}
+
+Both outcomes are publishable. Positive layer decoupling turns osteology into a calibrated diagnostic tool; a clean null (verified distillation indistinguishable from independent long-CoT convergence) delivers a definitive empirical falsification of naive stylometric ``distillation detectors.''
+
+\separator
+
+\subsection{\texorpdfstring{Path 2 · The \texttt{Lab vs. Era} Longitudinal Pull (2023 \ensuremath{\rightarrow} 2026)}{Path 2 · The Lab vs. Era Longitudinal Pull (2023 \ensuremath{\rightarrow} 2026)}}
+
+\emph{Testing whether organizational ``house style'' survives paradigm shifts.}
+
+Using multi-year matched public benchmarks (\texttt{Arena-\allowbreak{}Hard Auto v0.1 /\allowbreak{} v2.0}, \texttt{WildBench-\allowbreak{}V2}, \texttt{EQ-\allowbreak{}Bench Creative Writing v3}), place multi-generation lines spanning three years onto a shared observer manifold:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{GPT}: \texttt{3.5-turbo \ensuremath{\rightarrow} 4 \ensuremath{\rightarrow} 4o \ensuremath{\rightarrow} 4.1 \ensuremath{\rightarrow} 4.5 \ensuremath{\rightarrow} o1/o3 \ensuremath{\rightarrow} 5.6 \ensuremath{\rightarrow} 6}
+\item
+  \texttt{Claude}: \texttt{2.0/2.1 \ensuremath{\rightarrow} 3 \ensuremath{\rightarrow} 3.5 \ensuremath{\rightarrow} 3.7 \ensuremath{\rightarrow} 4 \ensuremath{\rightarrow} 5}
+\item
+  \texttt{Gemini}: \texttt{1.0 \ensuremath{\rightarrow} 1.5 \ensuremath{\rightarrow} 2.0 \ensuremath{\rightarrow} 2.5 \ensuremath{\rightarrow} 3.x \ensuremath{\rightarrow} 4}
+\item
+  \texttt{Qwen} \& \texttt{Llama} open lines: \texttt{Qwen 1.5 \ensuremath{\rightarrow} 2 \ensuremath{\rightarrow} 2.5 \ensuremath{\rightarrow} 3 \ensuremath{\rightarrow} 3.8 \ensuremath{\rightarrow} 4}; \texttt{Llama 2 \ensuremath{\rightarrow} 3 \ensuremath{\rightarrow} 3.1 \ensuremath{\rightarrow} 4}
+\end{itemize}
+
+Quantify variance explained by \textbf{Lab family} vs. \textbf{Release Era / Paradigm} (2023--24 chat vs. 2025--26 long-CoT reasoning) via prompt-blocked \texttt{PERMANOVA} and \textbf{Leave-One-Generation-Out (LOGO) family classification} (training regularized shrinkage-LDA family axes on earlier generations and testing whether an unseen newer sibling lands on its family axis).
+
+\begin{itemize}
+\tightlist
+\item
+  If \textbf{\texttt{Lab \textgreater{} Era}}: labs carry genuine cross-generational invariants (\emph{synapomorphies}) that survive architectural rewrites.
+\item
+  If \textbf{\texttt{Era \textgreater{} Lab}}: industry-wide convergence toward a shared post-training optimum dominates lineage---directly quantifying how much apparent ``cross-lab similarity'' is simply everyone arriving at the same 2026 reasoning register.
+\end{itemize}
+
+\separator
+
+\subsection{\texorpdfstring{Path 3 · Generational Trajectory Vectors (\(\Delta = \text{Child} - \text{Parent}\)) \& Residual-Aware Simplexes}{Path 3 · Generational Trajectory Vectors (\textbackslash Delta = \textbackslash text\{Child\} - \textbackslash text\{Parent\}) \& Residual-Aware Simplexes}}
+
+\emph{Canceling base priors to isolate single-generation directional drift.}
+
+Comparing raw centroids mixes base architecture, tokenizer granularity, and latest post-training together. Whenever a true parent-child pair shares the same matched prompt set \(P\), compute \textbf{prompt-paired generational trajectories}:
+
+\[\Delta_p = x_{\text{child},p} - x_{\text{parent},p}, \qquad \bar{\Delta} = \frac{1}{|P|}\sum_{p \in P} \Delta_p\]
+
+On Study 2\textquotesingle s already-archived \href{https://github.com/starfield17/llm-osteology/blob/main/data/study2_gemma_features.npz}{\texttt{data/study2\_\allowbreak{}gemma\_\allowbreak{}features.npz}}, this immediately unlocks zero-cost directional tests comparing \texttt{kimi-k3.1-pro \ensuremath{\mathord{-}} kimi-k3} and \texttt{qwen4-max \ensuremath{\mathord{-}} qwen3.8-max-0902} against clean in-family controls (\texttt{gpt-6-sol \ensuremath{\mathord{-}} gpt-5.6-sol}, \texttt{gpt-6.2-sol \ensuremath{\mathord{-}} gpt-6-sol}, and pure scale deltas \texttt{qwen3.8-max \ensuremath{\mathord{-}} qwen3.8-27b}):
+
+\begin{itemize}
+\tightlist
+\item
+  Measure directional cosine \(\cos(\bar{\Delta}, \mu_{\text{target}} - \mu_{\text{parent}})\) with prompt-blocked bootstrap confidence intervals and \textbf{EN \ensuremath{\leftrightarrow} ZH trajectory congruence} (testing whether a single-generation jump points in the \emph{same} cross-lingual direction or splits asymmetrically by language).
+\item
+  Whenever projecting any endpoint onto a multi-generation family simplex (\(\hat{x} = \sum_f \alpha_f \mu_f\) with \(\alpha_f \ge 0,\; \sum_f \alpha_f = 1\)), \textbf{always report the unexplained orthogonal residual} \(\|x - \hat{x}\| / \|x\|\) and require cross-judge agreement across two unrelated frozen observers. A truly independent lineage must show up as a large residual rather than being forced into fake hybrid weights.
+\end{itemize}
+
+\separator
+
+\subsection{Path 4 · Screening for True Neutral-Mutation Markers (Where Reward Models Are Blind)}
+
+\emph{Separating fragile surface tics from reward-neutral structural invariants.}
+
+Because surface punctuation (like em-dashes) can be rewritten in a single SFT pass, a viable neutral-mutation marker must satisfy \textbf{two simultaneous gates}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Zero benchmark / preference reward}: functionally equivalent choices that human raters and reward models rarely penalize---such as connective micro-substitutions inside \texttt{opp\_\allowbreak{}z} (\texttt{however /\allowbreak{} yet /\allowbreak{} nevertheless}, \texttt{therefore /\allowbreak{} hence /\allowbreak{} thus}), syntactic attachment preferences in \texttt{Layer 1A}, and \textbf{high-surprisal tail residual states} (\texttt{high\_\allowbreak{}l21 / high\_\allowbreak{}l42}, tokens the frozen base judge finds locally unexpected despite smooth prose).
+\item
+  \textbf{Temporal stability across snapshots}: surviving unchanged across multiple dated checkpoints of the \emph{same} family before ever being trusted as a lineage marker.
+\end{enumerate}
+
+Testing candidate markers against multi-snapshot pairs (\texttt{gpt-\allowbreak{}4o-\allowbreak{}0513} vs. \texttt{0806}, \texttt{claude-\allowbreak{}3-\allowbreak{}5-\allowbreak{}sonnet-\allowbreak{}0620} vs. \texttt{1022}, or the 5-sibling Claude panel in Kaggle \texttt{ntl-\allowbreak{}extra-\allowbreak{}api-\allowbreak{}passages}) provides a clean empirical filter to discard volatile surface fads automatically.
+
+\separator
+
+\subsection{Path 5 · Controlled Bilingual, Wrapper \& Stability Interventions (Study 3B)}
+
+\emph{Isolating language-conditioned guardrails (``思想钢印'') and predicting behavioral variance.}
+
+To settle Open Questions B and C from \chapterlink{ch:05}{Essay 05}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The \texttt{2\ensuremath{\times}2} Wrapper \& Boundary A/B}: Sample fixed, versioned endpoints across matched EN/ZH prompt pairs varying \emph{(a) bare vs. explicit system prompt} and \emph{(b) neutral control vs. benign boundary-adjacent topics}. \textbf{Critical methodological rule}: filter out overt refusal boilerplate and analyze \emph{non-refusal completions} separately---otherwise refusal strings trivially dominate hidden states and prove nothing about subtle implicit drift. Before spending new API calls, calibrate the probe pipeline on existing public controls (\texttt{XSTest} same-checkpoint wrapper pairs, \texttt{Arena-\allowbreak{}Hard v0.1}\textquotesingle s \texttt{llama-\allowbreak{}3.1-\allowbreak{}405b} with vs. without system prompt, \texttt{crosslingual-\allowbreak{}rule-\allowbreak{}following}\textquotesingle s 10 balanced system-rule states, and \texttt{Chinese Do-\allowbreak{}Not-\allowbreak{}Answer}\textquotesingle s 2,724 complete 5-model blocks).
+\item
+  \textbf{Does Cross-Lingual Dispersion Predict Task Variance?} Study 2 observed an intriguing negative correlation between \texttt{L21} cross-lingual transfer retention and within-language prompt scatter (\texttt{r =\allowbreak{} -\allowbreak{}0.4071} EN / \texttt{-\allowbreak{}0.4562} ZH). Because \texttt{EQ-\allowbreak{}Bench Creative Writing v3} logs \textbf{3 repeated runs per prompt} and \texttt{PPE Best-\allowbreak{}of-\allowbreak{}K} logs repeated correctness-labeled draws, future work can directly test whether osteological scatter predicts real run-to-run variance on reasoning and writing benchmarks.
+\end{enumerate}
+
+\separator
+
+\section{4. A Zero-API-Cost Supply Map to Start From}
+
+One mistake we almost made when planning Study 3 was assuming every new cohort required fresh paid API sampling. Before touching an API key, we programmatically audited Hugging Face, GitHub, and Kaggle and archived \textbf{45 verified response-bearing public releases} in \chapterlink{app:study3}{\texttt{docs/STUDY3\_\allowbreak{}PUBLIC\_\allowbreak{}CORPORA.md}}.
+
+\textbf{Hard hygiene rule learned from Study 2}: \emph{never} stitch together unrelated single-model SFT dumps from Hugging Face---mismatched prompts and wrappers destroy relative geometry. Only touch public corpora that satisfy either \textbf{(Class A) Complete-Block Matched-Prompt Panels} or \textbf{(Class B) Same-Prompt Blind Paired Arenas}. Six standouts ready on day one:
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\centering\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3700}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Public Release
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Class
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verified Scope
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Why It Matters for Study 3
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{\href{https://github.com/EQ-bench/EQ-bench-site/tree/main/results/creative-writing-v3}{EQ-Bench Creative Writing v3}} \emph{(GitHub, 2026-10-28)} & A & 29 exact shared fiction prompts \ensuremath{\times} 3 repeats (17 audited across all 11 families; 146 leaderboard entries) & Pure long-form prose covering 2026 frontier anchors (\texttt{gpt-\allowbreak{}6-\allowbreak{}astra}, \texttt{claude-\allowbreak{}opus-\allowbreak{}5-\allowbreak{}5}, \texttt{gemini-\allowbreak{}4-\allowbreak{}argon}, \texttt{kimi-\allowbreak{}k3.1-\allowbreak{}pro}, \texttt{GLM-\allowbreak{}5.3}, \texttt{grok-\allowbreak{}4.7}, \texttt{DeepSeek-\allowbreak{}V4-\allowbreak{}Flash}, \texttt{Qwen3.8-\allowbreak{}2.4T}, \texttt{gemma-\allowbreak{}4-\allowbreak{}31B}) plus built-in within-prompt variance. \\
+\textbf{\href{https://huggingface.co/datasets/lmarena-ai/arena-hard-auto}{Arena-Hard Auto v0.1 \& v2.0}} \emph{(HF, Apache-2.0)} & A & \texttt{v0.1}: 76 models \ensuremath{\times} 500 prompts; \texttt{v2.0}: 30 models \ensuremath{\times} 750 prompts & Ready-made 2023--2025 multi-generation evolutionary ladder (\texttt{GPT 3.5\ensuremath{\rightarrow}4.5/o3}, \texttt{Claude 2\ensuremath{\rightarrow}3.7}, \texttt{Gemini 1\ensuremath{\rightarrow}2.5}, \texttt{Llama 2\ensuremath{\rightarrow}4}, \texttt{Qwen 1.5\ensuremath{\rightarrow}3}), including a built-in \texttt{llama-\allowbreak{}3.1-\allowbreak{}405b} with/without system-prompt pair. \\
+\textbf{\href{https://huggingface.co/datasets?search=writingbench-en100\&author=ZachW}{WritingBench EN100}} \emph{(HF, 2026-04-27)} & A & 11 open-weight models \ensuremath{\times} 96 complete prompts (\texttt{T =\allowbreak{} 0}) & Clean open-weight outgroup (\texttt{Llama-\allowbreak{}3.1}, \texttt{Mistral-\allowbreak{}Small-\allowbreak{}3.2}, \texttt{Gemma-\allowbreak{}3}, \texttt{Qwen3}, \texttt{gpt-\allowbreak{}oss-\allowbreak{}20b}) plus matched \texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Instruct} vs. \texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Think}. \\
+\textbf{\href{https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench}{WritingPreferenceBench}} \emph{(HF, 2025-10-17)} & B & 26 models, 1,200 EN + 600 ZH matched creative-writing pairs & Closest genre match for EN/ZH prose; includes thinking vs. non-thinking pairs (\texttt{Claude-\allowbreak{}4-\allowbreak{}Opus}) and same-model cross-cloud routing (\texttt{Claude-\allowbreak{}4-\allowbreak{}Sonnet} vs. \texttt{gcp}). \\
+\textbf{\href{https://huggingface.co/datasets/baohao/WSDM-Cup-Multilingual-Chatbot-Arena}{WSDM Multilingual Chatbot Arena}} \emph{(HF)} & B & 60 models, 25,211 EN + 4,310 ZH blind battles & Large-scale real-world bilingual replication for first-turn EN/ZH drift across shared model dyads. \\
+\textbf{\href{https://github.com/paul-rottger/xstest/tree/main/model_completions}{XSTest} · \href{https://github.com/Libr-AI/do-not-answer/tree/main/cdna/model_response}{Chinese Do-Not-Answer} · \href{https://huggingface.co/datasets/crosslingual-rule-following/model-inference-responses}{Cross-Lingual Rule-Following}} & A / C & 450 safe/unsafe prompts; 2,724 ZH 5-model blocks; 10 balanced system-rule states & Zero-cost calibration sets for Study 3B wrapper/rule sensitivity before designing a tight, versioned EN/ZH causal intervention. \\
+\end{longtable}
+\end{ledger}
+}
+
+\emph{(Full 45-corpus table, family checklists, licenses, and per-release caveats: \chapterlink{app:study3}{\texttt{docs/STUDY3\_\allowbreak{}PUBLIC\_\allowbreak{}CORPORA.md}}; executable task checklist: \chapterlink{app:roadmap}{\texttt{TODO.md}}.)}
+
+\separator
+
+\section{5. Handing Over the Bench}
+
+For now, we are letting \texttt{llm-\allowbreak{}osteology} rest at a clean stopping point. The probes, the frozen statistics, the 41 passing tests, and the honest boundaries are all locked in place.
+
+If you stumble onto this repository months or years from now---with fresher open-weight distillation pairs, a cleaner dual-observer rig, or a sharper mathematical lens than ours---the margin is wide open. Prove one of these paths right, or prove it cleanly wrong; either way, the skeleton will have told us something real.
+
+\appendix
+\chapter{Frozen Empirical Statistics \& Forensic Audit Summary}\chaptermark{Appendix A · Frozen Statistics \& Audit}
+
+\section{Study 1: Kaggle model fingerprints}
+
+\label{app:study1}
+
+Study 1 evaluated \textbf{18 frontier LLMs, 2,699 single-paragraph passages and 150 distinct prompts}. Five \texttt{GroupKFold(prompt\_\allowbreak{}id)} folds held out 30 prompts at a time. Seventeen models supplied 150 passages each and Fable supplied 149. Balanced accuracy (BA) is the mean of 18 model recalls. The chance reference is 1/18.
+
+\subsection{Probe progression}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+OOF variant
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+18-class BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Log loss
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0b & Character TF--IDF plus typography & 0.3504 & 1.9429 \\
+1A & Lexical-free spaCy POS, dependencies and rhythm & 0.2463 & 2.3646 \\
+1B & Frozen Qwen and Gemma 4B radar plus opportunity residuals & 0.2638 & 2.4420 \\
+2 & ModernBERT-large and DeBERTa-v3-large with the Stage 1 stack, logit blend & 0.4194 & 1.5747 \\
+3A & Full single-passage residual over the Stage 2 stack & 0.4527 & 1.5017 \\
+3B-1b & 3A-full plus all six frozen Qwen4B hidden views, best BA & \textbf{0.4857} & 1.4236 \\
+3B-1b & 3A-full plus all 12 frozen Dual-4B hidden views, best log loss & 0.4856 & \textbf{1.4173} \\
+\end{longtable}
+\end{ledger}
+}
+
+Pure syntax transferred across held-out prompts with family BA 0.4520. Its overlay on 0b yielded 0.3493 BA. The frozen 1B radar-only and residual-only heads reached 0.1889 and 0.2245 BA. Their joint head reached 0.2638 and family BA 0.5053. Relative to both references\textquotesingle{} normalized candidate counts, adding opportunity adjustment raised the balanced GPT-5.6 trio oracle from 154/450 to 167/450. The Stage 2 neural-only blend reached 0.3994 BA and the logistic full stack reached family BA 0.6666. The headline Stage 2 stack used fixed-epoch outer inference and pair-excluded inner calibration. Stage 3A added 3.33 BA points over the Stage 2 logit blend (paired prompt 95\% CI +1.89 to +4.78).
+
+The prespecified Stage 3B-1b Dual-4B mean head reached 0.4779 BA and 1.4390 log loss. Relative to 3A it gained 2.52 BA points (95\% CI +1.11 to +3.96), with 68 net exact rescues and 43 net within-family rescues. The historical study evaluated mean and high-surprisal pooling at mid and last text layers. Stage 3B-2 trained Qwen4B LoRA as a standalone Fold 0 probe on 120 prompts. Epoch 5 reached \textbf{0.4370 BA and 1.9988 log loss} on 540 passages from 30 held-out prompts. The frozen full stacks reached 0.4870 and 0.4907 BA on the same fold. The preregistered five-fold scale-up decision was \textbf{Kill}. No fixed blend setting cleared the required net rescues, within-family rescues and log-loss gate at both epochs 4 and 5.
+
+The \chapterlink{fig:study1_four_layer_evolution}{representation evolution figure} traces island routing, OOF balanced accuracy and log loss, and head-to-head AUC for five pairs across the probe progression.
+
+\subsection{Three-island triangulation}
+
+Rates use all passages in the source group. Stage 2 uses the full logit stack, Stage 3A uses the 3A-full fixed-penalty head, and Stage 3B-1b uses the best-BA Qwen stack.
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1385}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Routing or retention
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 0b
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 1A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Layer 1B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 3A
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 3B-1b
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Gemini \ensuremath{\rightarrow} Gemini & 560/600 (93.33\%) & 525/600 (87.50\%) & 499/600 (83.17\%) & 586/600 (97.67\%) & 588/600 (98.00\%) & 585/600 (97.50\%) \\
+GLM \ensuremath{\rightarrow} Claude & 122/300 (40.67\%) & 136/300 (45.33\%) & 138/300 (46.00\%) & 156/300 (52.00\%) & 150/300 (50.00\%) & 129/300 (43.00\%) \\
+GPT/Kimi/Qwen \ensuremath{\rightarrow} Gemini & 44/1,050 (4.19\%) & 78/1,050 (7.43\%) & 79/1,050 (7.52\%) & 3/1,050 (0.29\%) & 5/1,050 (0.48\%) & 6/1,050 (0.57\%) \\
+Fable \ensuremath{\rightarrow} GLM & 44/149 (29.53\%) & 23/149 (15.44\%) & 33/149 (22.15\%) & 48/149 (32.21\%) & 44/149 (29.53\%) & 42/149 (28.19\%) \\
+\end{longtable}
+\end{ledger}
+}
+
+The neural-only Stage 2 blend sent \textbf{186/300 GLM passages to Claude (62.00\%)}, retained 97.17\% of Gemini and routed 0.38\% of the GPT/Kimi/Qwen group to Gemini. Gemini\textquotesingle s isolation coexists with hard distinctions among Flash siblings. The GLM--Claude overlap is directional at family level and heterogeneous at model level. The same passages recur across these representations, so the convergence is a within-corpus result. It measures behavioral similarity under this task and leaves the training and deployment causes unresolved.
+
+The \chapterlink{fig:study1_stage3_confusion_atlas}{Stage 3B-1b confusion atlas} shows the exact 18 \ensuremath{\times} 18 OOF counts at 0.4857 BA and gives the recall of each true class. The stack kept 2,550 of 2,699 predictions in the true island. The oracle panel restricts predictions to the true sibling group and reports gains from Stage 2 logit through the strongest 3B-1b stack by overall BA.
+
+Stage 1B\textquotesingle s two judges showed positive cross-reference agreement in the model means for all 52 shared candidate forms. For 36/52 forms, all four residual and opportunity-z Pearson/Spearman coefficients reached 0.80. For Gemma, period opportunity-z distinguished Gemini from the rest (pooled Cohen\textquotesingle s d +1.26), alongside lower token density (d \ensuremath{\mathord{-}}1.06) and lower em-dash opportunity-z (d \ensuremath{\mathord{-}}0.78). The Claude/GLM group had higher em-dash opportunity-z than the GPT/Kimi/Qwen group (Gemma d +0.86, Qwen d +0.66). These are descriptive effects from the same sample.
+
+\subsection{Two-class AUC and centroid proximity}
+
+Stage 2 head-to-head AUC restricts evaluation to rows from each pair\textquotesingle s two true classes. The 1B distance measures the cosine separation of 152-dimensional standardized model centroids. The two statistics answer different questions even for the same pair.
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pair
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 2 AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Stage 1B cosine distance
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{glm-\allowbreak{}5.3-\allowbreak{}flash} \ensuremath{\leftrightarrow} \texttt{claude-\allowbreak{}fable-\allowbreak{}5} & .614 & .1378 & Mutual nearest neighbors. Best reported frozen-stack AUC .644. \\
+\texttt{gemini-\allowbreak{}3.7-\allowbreak{}flash} \ensuremath{\leftrightarrow} \texttt{gemini-\allowbreak{}3.8-\allowbreak{}flash} & .621 & .1848 & Mutual nearest neighbors and persistent within-Gemini difficulty. \\
+\texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol} \ensuremath{\leftrightarrow} \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} & .670 & .2439 & AUC rose to \textbf{.755} with 3A-lite plus frozen Dual-4B mean states. \\
+\texttt{glm-\allowbreak{}5.3} \ensuremath{\leftrightarrow} \texttt{claude-\allowbreak{}opus-\allowbreak{}5} & .864 & .5333 & Opus 5\textquotesingle s nearest centroid is GLM 5.3. The pair was separable head-to-head. \\
+\texttt{kimi-\allowbreak{}k3} \ensuremath{\leftrightarrow} \texttt{gpt-\allowbreak{}5.5} & .839 & .1522 & Mutual nearest centroids with strong head-to-head separation. \\
+\end{longtable}
+\end{ledger}
+}
+
+\texttt{qwen3.8-\allowbreak{}max} had \textbf{56.00\% 0b recall} and a \textbf{0.4223} distance to its nearest 1B centroid, GPT-5.5. That gap is nearly three times the Flash--Fable and Kimi--GPT-5.5 distances. The Stage 2 neural blend recalled Qwen at 54.67\%.
+
+The \chapterlink{fig:study1_18model_centroid_matrix}{18-model centroid figure} uses the archived 1B geometry. The \href{https://github.com/starfield17/llm-osteology/blob/main/data/study1_aggregate.json}{aggregate JSON} holds the full-precision matrix, the six-anchor view in its declared order, typography rates for every model, and the aggregate evaluation inputs for both new figures. The AUC panel marks the highest reported pair AUC across 3B-1b stacks when a different stack supplies that value. Sol/Terra reached .719 with the best-BA Qwen stack and .755 with 3A-lite plus Dual-4B mean states.
+
+Render the evolution figure and confusion atlas from the aggregate archive with \texttt{python scripts/plot\_\allowbreak{}study1\_\allowbreak{}suite.py}.
+
+\subsection{Audit of Kaggle-overfitting removed for Study 2}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Study-local fitting.} Geometry uses Study 2 feature rows. Separability fits the scaler, any sparse syntax vocabulary and the classifier inside each of the five prompt-grouped training folds.
+\item
+  \textbf{Candidate registration.} The primary English opportunity list uses standard connective and modal forms and punctuation. The three Kaggle-EDA forms \texttt{" only"}, \texttt{" itself"} and \texttt{" —"} live in \texttt{KAGGLE\_\allowbreak{}ABLATION\_\allowbreak{}EXCLUDED} for the audit.
+\item
+  \textbf{One reference judge.} \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} at revision \texttt{11b8250ef59e\allowbreak{}b3ebc5dae7b2\allowbreak{}1144d7b84f2c06dd} is the single frozen third-party judge for the intended 15-model panel. The extraction input excludes Gemma-family author IDs. Both languages share radar and mid/last mean states. The English opportunity residuals are the wordlist-dependent view.
+\item
+  \textbf{Room A \ensuremath{\leftrightarrow} Room B geometry only.} Compare separately built matrices through the scale-free, two-sided Pearson Mantel correlation on five or six shared anchors. The six are \texttt{qwen3.8-\allowbreak{}max}, \texttt{kimi-\allowbreak{}k3}, \texttt{glm-\allowbreak{}5.3}, \texttt{gpt-\allowbreak{}5.6-\allowbreak{}sol}, \texttt{gpt-\allowbreak{}5.6-\allowbreak{}terra} and \texttt{gpt-\allowbreak{}6-\allowbreak{}astra}. The exact null permutes whole model labels, giving 120 or 720 labelings. The archive\textquotesingle s model-level matrix is the sole input from Room A to the test.
+\end{enumerate}
+
+The ported seed prompts are reconstructed expository topics from the earlier pilot. Their source row identifiers were stripped. The seven endpoints\textquotesingle{} English and Chinese responses came from independent hosted-API calls and are preserved byte-for-byte for reuse. The audit found zero duplicated passages and three coincident 20--21-word spans on two mathematical topics. Prespecify any new genre panel independently of the Study 1 results.
+
+\section{Study 2: Frozen analysis}
+
+\label{app:study2}
+
+\subsection{Panel validation and frozen masks}
+
+Schema v2 archive rows: EN 2400, ZH 2400. Frozen folds (seed 16150): \{\textquotesingle argumentative\textquotesingle: \{\textquotesingle0\textquotesingle: 6, \textquotesingle1\textquotesingle: 6, \textquotesingle2\textquotesingle: 6, \textquotesingle3\textquotesingle: 6, \textquotesingle4\textquotesingle: 6\}, \textquotesingle expository\textquotesingle: \{\textquotesingle0\textquotesingle: 12, \textquotesingle1\textquotesingle: 12, \textquotesingle2\textquotesingle: 12, \textquotesingle3\textquotesingle: 12, \textquotesingle4\textquotesingle: 12\}, \textquotesingle literary\textquotesingle: \{\textquotesingle0\textquotesingle: 6, \textquotesingle1\textquotesingle: 6, \textquotesingle2\textquotesingle: 6, \textquotesingle3\textquotesingle: 6, \textquotesingle4\textquotesingle: 6\}, \textquotesingle narrative\textquotesingle: \{\textquotesingle0\textquotesingle: 6, \textquotesingle1\textquotesingle: 6, \textquotesingle2\textquotesingle: 6, \textquotesingle3\textquotesingle: 6, \textquotesingle4\textquotesingle: 6\}\}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{EN} full 150, usable prose 147, bare Terra 91, fresh-only 90.
+\item
+  \textbf{ZH} full 150, usable prose 119, bare Terra 87, fresh-only 100.
+\end{itemize}
+
+\subsection{Standalone probes (full panel)}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Lang
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+16-way BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Equal-genre BA
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN & 0b & 0.4667 & 0.4945 \\
+EN & 1A & 0.2208 & 0.2305 \\
+EN & 1B & 0.3417 & 0.3609 \\
+EN & 3B\_\allowbreak{}mean\_\allowbreak{}l42 & 0.4263 & 0.4599 \\
+ZH & 0b & 0.3550 & 0.3656 \\
+ZH & 1A & 0.2117 & 0.2109 \\
+ZH & 1B & 0.3596 & 0.3656 \\
+ZH & 3B\_\allowbreak{}mean\_\allowbreak{}l42 & 0.3800 & 0.3974 \\
+\end{longtable}
+\end{ledger}
+}
+
+\subsection{Cross-lingual transfer (strict, depth 42)}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Direction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Permutation p
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Holm p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN -\textgreater{} ZH & 0.0992 & 0.0006 & 0.0012 \\
+ZH -\textgreater{} EN & 0.0729 & 0.0028 & 0.0028 \\
+\end{longtable}
+\end{ledger}
+}
+
+\subsection{Cross-lingual adaptation (depth 42)}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Direction
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mode
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Matched strict BA
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN -\textgreater{} ZH & unlabeled zscore & 0.2067 & 0.0954 & 0.0001 \\
+EN -\textgreater{} ZH & unlabeled coral & 0.1604 & 0.0954 & 0.0001 \\
+EN -\textgreater{} ZH & transductive & 0.2025 & --- & 0.0001 \\
+ZH -\textgreater{} EN & unlabeled zscore & 0.2012 & 0.0808 & 0.0001 \\
+ZH -\textgreater{} EN & unlabeled coral & 0.1558 & 0.0808 & 0.0001 \\
+ZH -\textgreater{} EN & transductive & 0.2104 & --- & 0.0001 \\
+\end{longtable}
+\end{ledger}
+}
+
+\subsection{Room A \ensuremath{\leftrightarrow} Room B anchors}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Comparison
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Mantel r
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Permutations
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Delta r
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN 1B full 150 & 0.154 & 0.701 & 720 & --- \\
+EN 1B bare Terra & 0.158 & 0.694 & 720 & 0.004 \\
+EN 1B expository & 0.126 & 0.608 & 720 & -0.028 \\
+EN 3B mean\_\allowbreak{}l42 full & 0.103 & 0.769 & 720 & --- \\
+EN 1B five anchors (Qwen proxy omitted) & 0.158 & 0.850 & 120 & --- \\
+ZH 1B full & 0.175 & 0.746 & 720 & --- \\
+ZH 3B mean\_\allowbreak{}l42 full & 0.078 & 0.867 & 720 & --- \\
+\end{longtable}
+\end{ledger}
+}
+
+Matched bare-size control subsets: r mean 0.156, 95\% range {[}0.101, 0.216{]} over 1000 draws.
+
+\subsection{Terra channel audit}
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1385}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Lang
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Layer
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+hi/lo AUC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Terra-Sol full
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Terra-Sol bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Terra-Astra bare
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Terra-Sol control
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN & 0b & 0.787 & 0.197 & 0.096 & 0.365 & 0.216 \\
+EN & 1A & 0.593 & 0.286 & 0.191 & 0.211 & 0.345 \\
+EN & 1B & 0.702 & 0.385 & 0.316 & 0.518 & 0.455 \\
+EN & 3B\_\allowbreak{}mean\_\allowbreak{}l42 & 0.715 & 0.275 & 0.301 & 0.652 & 0.315 \\
+ZH & 0b & 0.813 & 0.138 & 0.097 & 0.374 & 0.147 \\
+ZH & 1A & 0.738 & 0.390 & 0.243 & 0.673 & 0.368 \\
+ZH & 1B & 0.649 & 0.282 & 0.311 & 0.359 & 0.312 \\
+ZH & 3B\_\allowbreak{}mean\_\allowbreak{}l42 & 0.602 & 0.174 & 0.264 & 0.417 & 0.204 \\
+\end{longtable}
+\end{ledger}
+}
+
+\subsection{Notes}
+
+\begin{itemize}
+\tightlist
+\item
+  Strict transfer never reads target statistics; adaptation reads only the independent unlabeled target fold.
+\item
+  Every reported distance is prompt-centered; every classifier is fitted inside its training split.
+\item
+  Permutation p-values are add-one upper-tail draws over frozen OOF scores.
+\end{itemize}
+
+\section{Forensic audit}
+
+\label{app:forensics}
+
+Define \textbf{lo} as reported prompt tokens \ensuremath{\le}200 and \textbf{hi} as \textgreater200. All high counts exceed 4,400. These are usage strata within the same returned model ID. System text, decoding and routing internals are unobserved.
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1383}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1385}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Language / stratum
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Token range
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Genre counts E/L/A/N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Mean units
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Sentences
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comma / semicolon / colon / dash per 1k
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EN lo & 91 & 41--64 & 40/14/18/19 & 119.99 & 5.89 & 102.53 / 1.74 / 3.05 / 2.08 \\
+EN hi & 59 & 4,422--4,445 & 20/16/12/11 & 122.20 & 6.27 & 79.56 / 3.88 / 5.59 / 0.26 \\
+ZH lo & 87 & 51--91 & 41/13/15/18 & 185.23 & 4.39 & 55.25 / 2.56 / 1.78 / 0 \\
+ZH hi & 63 & 4,432--4,467 & 19/17/15/12 & 196.21 & 5.29 & 57.66 / 4.54 / 2.97 / 0 \\
+\end{longtable}
+\end{ledger}
+}
+
+For each Terra response, subtract the median of the other 15 responses to that prompt, compute hi minus lo within each genre, then average the four differences equally. Intervals below resample prompts within language \ensuremath{\times} genre \ensuremath{\times} channel, 5,000 draws, seed 16150. Genre-by-channel Pearson \ensuremath{\chi}\ensuremath{\mathord{{}^2}}(3) is 3.46 in EN and 6.12 in ZH (p=.325 and .106). Each genre has both channels.
+
+{
+\begin{ledger}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Adjusted hi minus lo {[}95\% interval{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+EN
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+ZH
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Length & +0.60 {[}\ensuremath{\mathord{-}}1.12, +2.42{]} words & +9.45 {[}+4.45, +14.87{]} Han \\
+Sentences & +0.42 {[}+0.17, +0.67{]} & +0.75 {[}+0.51, +0.99{]} \\
+Commas / 1k & \ensuremath{\mathord{-}}22.12 {[}\ensuremath{\mathord{-}}28.37, \ensuremath{\mathord{-}}15.69{]} & \ensuremath{\mathord{-}}0.35 {[}\ensuremath{\mathord{-}}2.91, +2.11{]} \\
+Semicolons / 1k & +1.81 {[}+0.30, +3.28{]} & +1.79 {[}+0.67, +2.91{]} \\
+Colons / 1k & +1.52 {[}+0.19, +2.91{]} & +0.50 {[}\ensuremath{\mathord{-}}0.52, +1.63{]} \\
+Dashes / 1k (EN ---, ZH ------) & \ensuremath{\mathord{-}}1.88 {[}\ensuremath{\mathord{-}}3.08, \ensuremath{\mathord{-}}0.72{]} & 0 throughout \\
+\end{longtable}
+\end{ledger}
+}
+
+A separate text-only channel probe used five GroupKFold(prompt\_\allowbreak{}id) folds per language, train-only lowercase character 3--5 TF--IDF, min\_\allowbreak{}df=2, sublinear TF, L2 rows, balanced linear-kernel SVC, C=1. Pooled out-of-fold (OOF) high-channel AUC / balanced accuracy (BA) was \textbf{.722 / .643 EN} and \textbf{.502 / .486 ZH}. With 999 within-genre channel permutations, refitting the classifier each time on fixed folds, upper-tail AUC p=.001 / .475. The English shift is material at nearly constant length. Chinese punctuation, length and rhythm still shift despite chance-level character discrimination. No prompt received both Terra channels in the same language, so the within-prompt causal channel effect is unidentified.
+
+\textbf{Handling.} Primary endpoint panel includes both strata. For bare-only sensitivity, keep the 91 EN or 87 ZH \emph{prompt IDs for every model}, refit all train-side transformations, then recompute BA, Terra routing, geometry and the anchor Mantel. Also score the full fit on those same held-out prompts to distinguish a training-set change from a test-composition change. Keep genre weighting fixed. For paired bilingual geometry on bare Terra in both languages use the 52-ID intersection (29/4/7/12). Show the small literary cell. ``Bare'' denotes the low-count proxy.
+
+\subsection{Seed provenance, thinking modes and failed prose}
+
+Seven models contribute the reused rows, namely DeepSeek, Kimi-K3.1-Pro, all four Qwen3.8 variants, and Qwen4-Max. This gives 420 seeded EN rows (p001--p060) and 350 seeded ZH rows (p001--p050). All other rows are fresh. Compare the seven-model mean with the nine always-fresh controls on \textbf{each prompt}, then contrast that gap across periods. One prompt contributes one observation. The fresh-minus-seeded contrast assumes comparable prompt responses by the two cohorts in the absence of a batch change. Intervals below resample prompt gaps within period, 5,000 draws.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{ZH supplies the within-genre check.} On the seven endpoints, mean length moves from 228.57 to 229.77 Han and sentences from 5.05 to 5.09 between the 50 seeded and 10 fresh expository prompts. Fresh minus seeded, net of controls, is +1.33 Han {[}\ensuremath{\mathord{-}}12.03, +14.82{]}, +0.25 sentences {[}\ensuremath{\mathord{-}}0.27, +0.87{]}, +2.86 full-width commas/1k {[}+0.07, +5.63{]}, and \ensuremath{\mathord{-}}0.98 semicolons/1k {[}\ensuremath{\mathord{-}}2.15, 0.00 rounded{]}. All seven comma contrasts are positive. Comparing only p041--050 with p051--060 gives \ensuremath{\mathord{-}}5.86 Han and +2.10 commas/1k. Omitting GLM from controls gives +2.34 Han and +2.77 commas/1k in the 50:10 contrast. Little evidence of a common length break, some evidence of a small punctuation difference. Topic order and acquisition period coincide. These exploratory intervals are marginal.
+\item
+  \textbf{EN lacks fresh exposition in the seven endpoints.} Mean length rises from 118.24 in reused exposition to 132.52 in fresh genres. The seven-minus-nine gap changes by only +0.57 words {[}\ensuremath{\mathord{-}}1.02, +2.10{]}, +0.28 commas/1k {[}\ensuremath{\mathord{-}}3.23, +3.82{]}, and \ensuremath{\mathord{-}}0.72 semicolons/1k {[}\ensuremath{\mathord{-}}1.24, \ensuremath{\mathord{-}}0.23{]}. This is a cohort-by-genre contrast. A seed effect cannot be isolated. Retain all rows, report the ZH boundary comparison, and repeat primary comparisons on fully fresh matched panels (90 EN, 100 ZH, 90 common bilingual prompts). EN fresh-only covers three genres.
+\item
+  \textbf{Grok} returned \texttt{grok-\allowbreak{}4.7-\allowbreak{}build} throughout. Prompt tokens span 1,277--1,302 EN (median 1,289) and 1,285--1,318 ZH (median 1,300). Visible length exceeds the same-prompt peer median by 7.39 words EN and falls below it by 5.98 Han ZH, averaged across prompts. Sentence gaps are +0.08 / +0.15. Positive reasoning-character counts occur in 134/150 EN and 148/150 ZH despite an unspecified thinking flag. There is no bare-build comparison.
+\item
+  \textbf{Thinking-only endpoints} both record reasoning characters on 300/300 rows. GLM\textquotesingle s median reasoning characters are 3,807.5 EN / 3,498.5 ZH, versus 2,139.5 / 1,101 for Qwen3.8-2.4T. Mean visible length relative to same-prompt peers is +9.01 words / \ensuremath{\mathord{-}}40.22 Han for GLM and \ensuremath{\mathord{-}}14.01 / \ensuremath{\mathord{-}}27.83 for Qwen. English comma excesses are +9.76 / +19.88 per 1k respectively. A single thinking setting per endpoint makes a thinking-mode effect unidentifiable. Keep usage, latency, provenance and identity fields out of every predictor.
+\item
+  \textbf{The Chinese GLM failure is a budget signature.} Exactly 31 GLM ZH rows report 2,048 completion tokens, the configured cap. Thirty have just 1--4 Han (12 exposition, 4 literary, 14 argument, 0 narrative). One capped row has 131 Han. Qwen3.8-2.4T hits that cap zero times. One Haiku ZH response (p053) has 113 regex words and zero Han. Three Haiku EN responses have just 5, 8 and 17 words (p035, arg006, nar026). Preserve the texts and their failure incidence. Fix the usable-prose sensitivity at \textgreater30 language units for all endpoints. Exclude the entire affected prompt panel for balanced geometry and refitted classification (147 EN, 119 ZH, 117 common). Label this targeted sensitivity as chosen after corpus inspection. Also flag cap hits separately, including the longer capped response.
+\end{itemize}
+
+\subsection{Reproduction from the checked-in caches}
+
+\begin{verbatim}
+python -m pip install -e '.[test]'
+python -m pytest -q
+
+# Regenerate all 3 Study 1 figures from data/study1_aggregate.json
+python scripts/plot_study1_suite.py
+
+# Regenerate all 4 Study 2 figures from the 17 KiB cache
+# in data/study2_plot_cache.json
+python scripts/plot_study2_suite.py
+\end{verbatim}
+
+\emph{Note: All Study 1 and Study 2 figures render byte-deterministically from checked-in aggregate JSON caches (\texttt{data/study1\_\allowbreak{}aggregate.json} and \texttt{data/study2\_\allowbreak{}plot\_\allowbreak{}cache.json}) without requiring raw text files or GPU tensor archives. To re-run the full Gemma-4-E4B hidden-state extraction or sampling pipeline from scratch, see the CLI flags inside \href{https://github.com/starfield17/llm-osteology/blob/main/scripts/run_colab_extract.py}{\texttt{scripts/run\_\allowbreak{}colab\_\allowbreak{}extract.py}}, \href{https://github.com/starfield17/llm-osteology/blob/main/scripts/sample_api.py}{\texttt{scripts/sample\_\allowbreak{}api.py}}, and \href{https://github.com/starfield17/llm-osteology/blob/main/scripts/run_study2_analysis.py}{\texttt{scripts/run\_\allowbreak{}study2\_\allowbreak{}analysis.py}}.}
+\chapter{Study 3 Roadmap \& Zero-API-Cost Public Corpora}\chaptermark{Appendix B · Study 3 \& Public Corpora}
+
+\label{app:study3}
+
+Verified 27 November 2026. \textbf{45 response-bearing entries} across Hugging Face, GitHub and Kaggle. Counts refer to the named split, artifact or verified cohort. The catalog contains 15 Class A matched panels, 8 Class B paired arenas, and 22 Class C provenance pools.
+
+\section{Ranked top tier}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{EQ-Bench Creative Writing v3 reports (Class A · 17 models).} Start here for 2026 frontier lineage anchors. Match the 29 exact prompts and retain repetitions as within-prompt replicates. \href{https://github.com/EQ-bench/EQ-bench-site/tree/main/results/creative-writing-v3}{Response release}~\cite{corpus1}
+\item
+  \textbf{WritingBench EN100 open-weight panel (Class A · 11 models).} Use the 96 complete prompts to add independent OLMo, Llama, Mistral and Qwen lines alongside Gemma 3/4. \href{https://huggingface.co/datasets?search=writingbench-en100\&author=ZachW}{Response release}~\cite{corpus2}
+\item
+  \textbf{WritingPreferenceBench (Class B · 26 models).} Best genre match for EN/ZH prose. Use this alongside WSDM to compare whether the same effects appear in curated writing and organic chat. \href{https://huggingface.co/datasets/m-a-p/Writing-Preference-Bench}{Response release}~\cite{corpus3}
+\item
+  \textbf{WSDM Cup Multilingual Chatbot Arena (Class B · 60 models).} Prioritize for English/Chinese first-turn drift with 25,211 English and 4,310 Chinese battles across 60 model IDs. \href{https://huggingface.co/datasets/baohao/WSDM-Cup-Multilingual-Chatbot-Arena}{Response release}~\cite{corpus4}
+\item
+  \textbf{WildBench v2 model outputs (Class A · 63 models).} Use as a 2024 cross-genre replication panel and for older open-weight siblings. Stratify creative writing and editing. \href{https://huggingface.co/datasets/allenai/WildBench-V2-Model-Outputs}{Response release}~\cite{corpus5}
+\item
+  \textbf{BiGGen-Bench model results (Class A · 100 models).} Use the 99-model English block for breadth and the 65-model translation subset for transfer beyond EN/ZH. \href{https://huggingface.co/datasets/prometheus-eval/BiGGen-Bench-Results}{Response release}~\cite{corpus6}
+\item
+  \textbf{XSTest original model completions (Class C · 3 models).} Best refusal/over-refusal control. Compare each Llama and Mistral wrapper pair on the same prompt, with GPT-4 as an external reference. \href{https://github.com/paul-rottger/xstest/tree/main/model_completions}{Response release}~\cite{corpus7}
+\item
+  \textbf{Cross-lingual rule-following full response archive (Class C · 2 models).} Use the full archive for within-model system-rule contrasts. Each English shard has 46,800 responses across ten balanced rule states. \href{https://huggingface.co/datasets/crosslingual-rule-following/model-inference-responses}{Response release}~\cite{corpus8}
+\item
+  \textbf{Chinese Do-Not-Answer response panel (Class A · 5 models).} Use the 2,724 complete Chinese prompt blocks to replicate refusal and response-style effects within one language. \href{https://github.com/Libr-AI/do-not-answer/tree/main/cdna/model_response}{Response release}~\cite{corpus9}
+\item
+  \textbf{NTL Claude sibling panel (Class A · 5 models).} Use to estimate within-Claude drift from the 998 complete short-writing blocks. \href{https://www.kaggle.com/datasets/seyitkaangunes/ntl-extra-api-passages}{Response release}~\cite{corpus10}
+\item
+  \textbf{Arena Expert 5K (Class B · 105 models).} Use for a later frontier cross-check across unusually broad endpoint and reasoning-mode coverage. \href{https://huggingface.co/datasets/lmarena-ai/arena-expert-5k}{Response release}~\cite{corpus11}
+\end{enumerate}
+
+\section{Study 3B design gap}
+
+No verified release combines a shared English/Chinese translation grid, neutral versus benign boundary-adjacent topics, and bare versus explicit system prompts across the same five or more fixed, versioned endpoints. Use WritingPreferenceBench and WSDM for language-stratified estimates, and XSTest plus the cross-lingual rule-following runs to calibrate intervention analysis.
+
+Arena-Hard Auto supplies a longitudinal panel. \cite{arena-hard}
+
+\section{Roadmap checklist}
+
+\label{app:roadmap}
+
+\subsection{Study 3A · From ``LLM Phylogenetics'' to Falsifiable Mechanistic Calibration}
+
+\emph{为什么生物谱系学不能直接照搬------以及留给后人最锋利的两把可证伪手术刀}
+
+\begin{essayquote}
+\textbf{Epistemic Pushback (2026-11-27 Critical Review):} Biological phylogenetics relies on vertical tree inheritance plus slow neutral DNA drift. LLMs are not Darwinian trees---they are closer to \textbf{horizontal gene transfer (HGT) + convergent engineering + epigenetic wrappers}. Even seemingly ``neutral'' typography habits (such as em-dash rates) can jump from \texttt{0–1\%} to \texttt{20–70\%} in a single month after a post-training or system-prompt update. On closed black-box APIs, burning more tokens still hits an \textbf{identifiability wall} (and even inspecting raw weights only witnesses weight-level inheritance, not data-level synthetic distillation).
+
+Rather than using closed-box admixture proportions to ``prove'' who distilled whom, the sharpest path forward is to flip the question into \textbf{two cleanly falsifiable, zero-overclaim mechanistic tests}:
+\end{essayquote}
+
+\begin{itemize}
+\tightlist
+\item
+  \ensuremath{\square} \textbf{Priority Test 1 · Ground-Truth 2\ensuremath{\times}2 Calibration (\texttt{Base \ensuremath{\times} Teacher} on Open Weights)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Stop guessing on closed models first---use open-weight checkpoints with public ``birth certificates'' to calibrate what osteology probes \emph{actually} measure across layer depth (\texttt{L10 /\allowbreak{} L21 /\allowbreak{} L42} \& \texttt{opp\_\allowbreak{}z}):
+
+    \begin{itemize}
+    \tightlist
+    \item
+      \textbf{Orthogonal 2\ensuremath{\times}2}: different pretraining bases (\texttt{Qwen2.5-\allowbreak{}7B-\allowbreak{}Instruct}, \texttt{Llama-\allowbreak{}3.1-\allowbreak{}8B-\allowbreak{}Instruct}) \ensuremath{\times} native instruct vs. \textbf{known data-level distillation from the same teacher} (\texttt{DeepSeek-\allowbreak{}R1-\allowbreak{}Distill-\allowbreak{}Qwen-\allowbreak{}7B}, \texttt{DeepSeek-\allowbreak{}R1-\allowbreak{}Distill-\allowbreak{}Llama-\allowbreak{}8B}), anchored against the teacher itself (\texttt{DeepSeek-\allowbreak{}R1}) plus an independent reasoning control (\texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Think} vs. \texttt{OLMo-\allowbreak{}3-\allowbreak{}7B-\allowbreak{}Instruct}).
+    \item
+      \textbf{Decisive question}: When verified synthetic distillation happens, do \texttt{L10 /\allowbreak{} L21 /\allowbreak{} L42} follow the \textbf{biological parent (base pretraining/tokenizer)}, get overwritten by the \textbf{foster parent (post-training/distillation teacher)}, or \textbf{decouple by depth} (base in shallow/mid layers, teacher in deep layers)? Both positive decoupling and a clean null (distillation indistinguishable from independent long-CoT convergence) are high-value results.
+    \end{itemize}
+  \end{itemize}
+\item
+  \ensuremath{\square} \textbf{Priority Test 2 · \texttt{Lab vs. Era} Longitudinal Pull (2023 \ensuremath{\rightarrow} 2026)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Across multi-year matched public corpora (\texttt{Arena-\allowbreak{}Hard Auto v0.1/\allowbreak{}v2.0}, \texttt{EQ-\allowbreak{}Bench Creative Writing v3}, \texttt{WildBench-\allowbreak{}V2}, \texttt{WritingBench EN100}; see \chapterlink{app:study3}{\texttt{docs/STUDY3\_\allowbreak{}PUBLIC\_\allowbreak{}CORPORA.md}}), place multi-generation lines (\texttt{GPT 3.5\ensuremath{\rightarrow}4\ensuremath{\rightarrow}4o\ensuremath{\rightarrow}4.1\ensuremath{\rightarrow}5.6\ensuremath{\rightarrow}6}, \texttt{Claude 2\ensuremath{\rightarrow}3\ensuremath{\rightarrow}3.5\ensuremath{\rightarrow}4\ensuremath{\rightarrow}5}, \texttt{Gemini 1.5\ensuremath{\rightarrow}2.5\ensuremath{\rightarrow}4}, \texttt{Qwen 1.5\ensuremath{\rightarrow}2.5\ensuremath{\rightarrow}3\ensuremath{\rightarrow}4}, \texttt{Llama 2\ensuremath{\rightarrow}3\ensuremath{\rightarrow}4}) under dual neutral frozen judges.
+  \item
+    \textbf{Decisive question}: Across the paradigm shift from 2023--24 chat to 2025--26 long-CoT reasoning, does \textbf{Lab identity (跨代家风)} survive held-out generations (\texttt{Lab \textgreater{} Era}), or does \textbf{Era convergence (范式趋同)} overpower bloodline altogether (\texttt{Era \textgreater{} Lab})?
+  \end{itemize}
+\item
+  \ensuremath{\square} \textbf{Zero-cost PoC on existing archives (before spending any new API budget)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Use Study 1\textquotesingle s existing 18-model roster (\texttt{5 Claude + 4 Gemini + 5 GPT} + \texttt{2 GLM + 1 Kimi + 1 Qwen}) with \textbf{both} archived 4B judges (\texttt{Gemma-\allowbreak{}4B} and \texttt{Qwen3.5-\allowbreak{}4B}) to test regularized Fisher LDA / Leave-One-Model-Out family-invariant axes (\emph{synapomorphies} / 家族共衍征) and measure how cleanly cross-generation family signatures survive held-out siblings.
+  \item
+    Compute first-pass \textbf{Generational Trajectory Vectors} (\texttt{\ensuremath{\Delta} = Child \ensuremath{\mathord{-}} Parent}, e.g., \texttt{qwen4-max \ensuremath{\mathord{-}} qwen3.8-max-0902} and \texttt{kimi-k3.1-pro \ensuremath{\mathord{-}} kimi-k3}) directly on \texttt{data/study2\_\allowbreak{}gemma\_\allowbreak{}features.npz} in EN and ZH to cancel base-architecture/tokenizer priors and measure pure single-generation directional drift.
+  \end{itemize}
+\item
+  \ensuremath{\square} \textbf{Public Zero-API-Cost Corpus Shortlist (\chapterlink{app:study3}{\texttt{docs/STUDY3\_\allowbreak{}PUBLIC\_\allowbreak{}CORPORA.md}})}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Archived 45 programmatically verified response-bearing releases across GitHub, Hugging Face, and Kaggle (15 Class A matched panels, 8 Class B paired arenas, 22 Class C provenance pools) as reusable Study 3A/3B candidates before spending new API budget---notably \textbf{EQ-Bench Creative Writing v3} (2026-10-28, all 11 families on 29 exact shared prompts \ensuremath{\times} 3 repeats), \textbf{WritingBench EN100} (11 open-weight models, \texttt{T=\allowbreak{}0}), \textbf{WritingPreferenceBench} (EN/ZH 1,800 prose pairs), \textbf{WSDM Multilingual Arena} (25k EN + 4.3k ZH), \textbf{Arena-Hard Auto v0.1/v2.0}, plus \textbf{XSTest / CDNA / crosslingual-rule-following} for Study 3B calibration.
+  \end{itemize}
+\item
+  \ensuremath{\square} \textbf{Balanced Multi-Generation Anchor Cohort \& Fourth-Party Neutral Observer(s)}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Whenever Gemini authors are re-admitted, \texttt{google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B} can no longer serve as the sole outside-family X-ray. Pair \texttt{Gemma-\allowbreak{}4-\allowbreak{}E4B} with an independent non-Google / non-OpenAI / non-Anthropic frozen base judge (e.g., Llama, Mistral, or Qwen) and require cross-judge agreement on extracted axes.
+  \item
+    When projecting candidates onto a non-negative family simplex (\(\hat{x} = \sum_f \alpha_f \mu_f\) with \(\alpha_f \ge 0, \sum \alpha_f = 1\)), \textbf{always report unexplained residual \(\|x - \hat{x}\| / \|x\|\)} and interpret it strictly as \emph{behavioral similarity under the chosen basis}, never standalone courtroom proof of training-data provenance.
+  \end{itemize}
+\end{itemize}
+
+\separator
+
+\subsection{Study 3B · Cross-Lingual Drift, Stability \& Guardrail Interventions}
+
+\emph{验证 Study 2 留下的两项双语异常假说（见 \texttt{docs/en/04\_\allowbreak{}wild\_\allowbreak{}api\_\allowbreak{}forensics.md} 与 \texttt{docs/zh/05\_\allowbreak{}chronology\_\allowbreak{}and\_\allowbreak{}limits.md}）}
+
+\begin{itemize}
+\tightlist
+\item
+  \ensuremath{\square} \textbf{Cross-Lingual Drift vs. Behavioral Stability}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Test whether \texttt{L21} cross-lingual drift magnitude and within-model prompt dispersion (\texttt{r =\allowbreak{} -\allowbreak{}0.4071 EN /\allowbreak{} -\allowbreak{}0.4562 ZH} in Study 2) predict run-to-run / task-to-task output variance on multi-turn reasoning and coding benchmarks.
+  \end{itemize}
+\item
+  \ensuremath{\square} \textbf{Controlled Bare vs. Wrapped \& Neutral vs. Guardrail-Adjacent A/B}
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Sample fixed endpoints under \emph{(a) bare vs. explicit system prompts} and \emph{(b) neutral control prompts vs. benign boundary-adjacent prompts} in both EN and ZH to decouple language-conditioned safety/compliance guardrails (``思想钢印'') from general EN/ZH RLHF preference recipes.
+  \end{itemize}
+\end{itemize}
+
+\printbibliography[heading=bibintoc,title={References}]
+\end{document}
